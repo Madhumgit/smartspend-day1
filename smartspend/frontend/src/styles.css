@@ -50,3 +50,42 @@ h1{animation:pop .5s ease-out}
 @keyframes pulse{50%{scale:1.08}}
 @keyframes pop{from{opacity:0;scale:.6}70%{scale:1.06}}
 @keyframes wobble{0%,70%,100%{rotate:0deg}80%{rotate:-7deg}90%{rotate:7deg}}
+
+.expense-screen{max-width:620px;min-height:100vh;padding:38px 24px;gap:20px;position:relative}
+.expense-header{align-items:flex-start}
+.expense-header h1{font-size:clamp(1.7rem,5vw,2.25rem);letter-spacing:-.04em}
+.eyebrow{display:block;color:var(--green);font-size:.72rem;font-weight:800;letter-spacing:.18em;margin-bottom:5px}
+.transaction-card{position:relative;overflow:hidden;padding:24px;border:1px solid rgba(212,175,55,.28);border-radius:24px;background:linear-gradient(145deg,#1c1b15 0%,#121212 70%);box-shadow:0 18px 55px rgba(0,0,0,.32);animation:card-arrive .65s cubic-bezier(.2,.8,.2,1) both}
+.transaction-card::before{content:"";position:absolute;width:220px;height:220px;right:-110px;top:-130px;border-radius:50%;background:rgba(16,185,129,.12);filter:blur(4px);animation:ambient 5s ease-in-out infinite alternate}
+.card-heading{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.card-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:rgba(16,185,129,.13);color:var(--green);font-size:1.55rem;font-weight:800;box-shadow:inset 0 0 0 1px rgba(16,185,129,.25);animation:icon-float 3s ease-in-out infinite}
+.card-heading h2{color:var(--text);font-size:1.18rem}
+.card-heading p{margin:2px 0 0;color:#a6a6a6;font-size:.88rem}
+.transaction-form{position:relative;gap:16px}
+.transaction-form label{gap:9px;color:#d4d4d4;font-size:.9rem;font-weight:650}
+.transaction-form select,.amount-field{border-color:#3a3523;background:rgba(10,10,10,.72);transition:border-color .22s,box-shadow .22s,transform .22s}
+.transaction-form select:hover,.amount-field:hover{border-color:var(--gold);transform:translateY(-1px)}
+.transaction-form select:focus-within,.amount-field:focus-within{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.14)}
+.amount-field{height:54px;display:flex;align-items:center;gap:10px;padding:0 15px;border:1px solid #3a3523;border-radius:12px}
+.amount-field>span{color:var(--gold);font-size:1.2rem;font-weight:750}
+.amount-field input{width:100%;min-width:0;height:100%;padding:0;border:0;background:transparent;font-size:1.1rem;font-weight:650;outline:0}
+.amount-field input:focus-visible{outline:0}
+.amount-field input::placeholder{color:#777}
+.transaction-form .primary{min-height:54px;margin-top:3px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;background:linear-gradient(105deg,#10b981,#16c79a);box-shadow:0 8px 24px rgba(16,185,129,.18);font-size:1rem}
+.transaction-form .primary span{font-size:1.35rem;transition:transform .22s}
+.transaction-form .primary:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 13px 30px rgba(16,185,129,.34);filter:brightness(1.08)}
+.transaction-form .primary:hover span{transform:translateX(5px)}
+.expense-header .link{min-height:38px;padding:0 10px}
+.recent-section{display:flex;flex-direction:column;gap:12px;animation:card-arrive .7s .12s both}
+.recent-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.recent-heading h2{font-size:1.15rem}
+.recent-heading>span{color:#a7a7a7;font-size:.82rem}
+.recent-section li{border:1px solid rgba(255,255,255,.04);background:linear-gradient(110deg,#171717,#111);transition:transform .22s,border-color .22s,background .22s}
+.recent-section li:hover{transform:translateX(5px);border-color:rgba(212,175,55,.4);background:#1b1a15}
+.recent-section li strong{white-space:nowrap}
+.recent-section li small{margin-top:3px}
+.recent-section>p{color:#aaa}
+@keyframes card-arrive{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ambient{to{transform:translate(-18px,22px) scale(1.18);opacity:.65}}
+@keyframes icon-float{50%{transform:translateY(-4px) rotate(-4deg)}}
+@media(max-width:480px){.expense-screen{padding:26px 18px}.transaction-card{padding:20px}.expense-header h1{font-size:1.6rem}}
