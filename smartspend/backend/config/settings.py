@@ -22,3 +22,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
 }
+SECRET_KEY = os.environ.get("SECRET_KEY", SECRET_KEY)
+DEBUG = os.environ.get("RENDER") is None
+ALLOWED_HOSTS += [os.environ.get("RENDER_EXTERNAL_HOSTNAME", "")]
+CORS_ALLOWED_ORIGINS += [o for o in [os.environ.get("FRONTEND_URL")] if o]
