@@ -1,0 +1,52 @@
+:root{--bg:#0a0a0a;--card:#151515;--gold:#d4af37;--green:#10b981;--text:#f5f5f5;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.5 system-ui,sans-serif;overflow-x:hidden}
+.screen{max-width:420px;margin:auto;padding:24px;display:flex;flex-direction:column;gap:14px;animation:slide .5s ease-out}
+.center{text-align:center}
+h1,h2{color:var(--gold);margin:0}
+form,label{display:flex;flex-direction:column;gap:8px}
+input,select,button{font:inherit;min-height:46px;padding:0 14px;border:1px solid #6b5a20;border-radius:12px;background:var(--card);color:var(--text)}
+button{cursor:pointer}
+.primary{background:var(--green);color:#04130c;font-weight:700}
+.link{border:0;background:none;color:var(--gold)}
+header,li,.inline{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:10px}
+.inline input{flex:1;min-width:0}
+ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+li{padding:10px 14px;background:var(--card);border-radius:12px}
+small{display:block;opacity:.7}
+strong{color:var(--gold)}
+.error{color:#ff8a8a;margin:0;min-height:1.5em}
+.arena{position:relative;height:270px}
+.yes{position:absolute;left:5%;top:20px;width:140px}
+.no{position:absolute;width:100px;transition:left .25s,top .25s}
+.run{position:relative;width:240px;height:128px;margin:0 auto;flex:none}
+.jar{position:absolute;right:8px;top:40px;width:74px;height:84px;border:4px solid var(--green);border-radius:14px 14px 24px 24px;background:#10251d}
+.runner{position:absolute;left:4px;top:38px;width:60px;height:80px;animation:run 2.4s linear infinite}
+.runner b{position:absolute;width:60px;height:60px;display:grid;place-items:center;border-radius:50%;background:var(--gold);border:4px solid #f0d77a;color:#0a0a0a;font-size:28px;animation:hop .4s infinite alternate}
+.runner i{position:absolute;left:19px;top:52px;width:7px;height:26px;background:var(--gold);transform-origin:top;animation:leg .4s linear infinite alternate}
+.runner i+i{left:35px;animation-delay:-.4s}
+.drop{position:fixed;top:-30px;width:26px;height:26px;border-radius:50%;background:var(--gold);animation:fall 2.6s linear infinite}
+@keyframes slide{from{transform:translateX(48px);opacity:0}}
+@keyframes run{0%{opacity:0}10%,80%{opacity:1}100%{transform:translateX(166px) scale(.5);opacity:0}}
+@keyframes leg{from{transform:rotate(38deg)}to{transform:rotate(-38deg)}}
+@keyframes hop{to{transform:translateY(-8px)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.drop{display:none}}
+
+/* hover, press and extra motion */
+button{transition:transform .2s,box-shadow .2s,filter .2s}
+button:not(.no):hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(212,175,55,.35);filter:brightness(1.12)}
+button:not(.no):active{transform:translateY(1px) scale(.97);box-shadow:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.primary{position:relative;overflow:hidden}
+.primary::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:rgba(255,255,255,.45);transform:skewX(-20deg)}
+.primary:hover::after{left:130%;transition:left .6s}
+.yes{position:absolute;animation:pulse 1.4s ease-in-out infinite}
+li{animation:slide .4s ease-out;transition:transform .2s}
+li:hover{transform:translateX(6px)}
+h1{animation:pop .5s ease-out}
+.jar{animation:wobble 2.4s ease-in-out infinite}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;padding:10px 20px;border-radius:30px;background:var(--gold);color:#0a0a0a;font-weight:700;animation:pop .4s ease-out}
+@keyframes pulse{50%{scale:1.08}}
+@keyframes pop{from{opacity:0;scale:.6}70%{scale:1.06}}
+@keyframes wobble{0%,70%,100%{rotate:0deg}80%{rotate:-7deg}90%{rotate:7deg}}
