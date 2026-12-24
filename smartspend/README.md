@@ -21,5 +21,7 @@ Open http://localhost:5173
 ## API (send `Authorization: Token <token>` after login)
 - POST /api/auth/register/  (username, email, password)
 - POST /api/auth/login/     (username, password)
+- POST /api/parse/  (text) returns an unsaved transaction draft; supports amounts such as `15k`
+- GET /api/calendar/?month=YYYY-MM  returns the signed-in user's entries and totals by date
 - GET, POST /api/categories/  ; PATCH, DELETE /api/categories/{id}/
 - GET, POST /api/transactions/ ; PATCH, DELETE /api/transactions/{id}/
