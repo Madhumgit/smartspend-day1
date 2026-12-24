@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./api";
-import { createCategory, getMonth, listen, readText, removeEntry, saveEntry } from "./entries";
+import EnvelopeAssistant from "./EnvelopeAssistant.jsx";
+import { createCategory, getEnvelopes, getMonth, listen, readText, removeEntry, saveEntry } from "./entries";
 
 const today = () => {
   const date = new Date();
@@ -41,6 +42,7 @@ function monthLabel(date) {
 
 export default function Expenses({ onLogout }) {
   const [cats, setCats] = useState([]);
+  const [envelopes, setEnvelopes] = useState([]);
   const [items, setItems] = useState([]);
   const [month, setMonth] = useState(() => {
     const date = new Date();
@@ -57,11 +59,13 @@ export default function Expenses({ onLogout }) {
   const inputRef = useRef(null);
 
   const load = async (targetMonth = monthKey(month)) => {
-    const [categories, calendar] = await Promise.all([
+    const [categories, calendar, categoryEnvelopes] = await Promise.all([
       api("/categories/"),
       getMonth(targetMonth),
+      getEnvelopes(),
     ]);
     setCats(categories);
+    setEnvelopes(categoryEnvelopes);
     setItems(Object.values(calendar).flatMap((day) => day.entries));
   };
   useEffect(() => { load().catch((err) => setError(err.message)); }, [month]);
@@ -271,6 +275,8 @@ export default function Expenses({ onLogout }) {
           </div>
         </aside>
       </div>
+
+      <EnvelopeAssistant envelopes={envelopes} />
 
       {error && !dialogOpen && <p className="error planner-error" role="alert">{error}</p>}
       {saved && <div className="toast" role="status">Plan saved to your calendar!</div>}

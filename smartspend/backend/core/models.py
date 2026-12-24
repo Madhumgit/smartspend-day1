@@ -9,6 +9,7 @@ class Category(models.Model):
     name = models.CharField(max_length=40)
     icon = models.CharField(max_length=20, blank=True)
     color = models.CharField(max_length=7, default="#D4AF37")
+    budget = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     is_active = models.BooleanField(default=True)
 
 class Transaction(models.Model):

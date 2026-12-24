@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
-from core import entry_views, views
+from core import entry_views, envelope_views, views
 
 router = DefaultRouter()
 router.register("categories", views.CategoryViewSet, basename="category")
@@ -12,5 +12,6 @@ urlpatterns = [
     path("api/auth/login/", obtain_auth_token),
     path("api/parse/", entry_views.parse_entry),
     path("api/calendar/", entry_views.calendar),
+    path("api/envelopes/", envelope_views.envelopes),
     path("api/", include(router.urls)),
 ]

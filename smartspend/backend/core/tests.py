@@ -2,6 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from .models import Category, Transaction, User
@@ -68,3 +69,21 @@ class CalendarApiTests(TestCase):
         response = self.client.get("/api/calendar/?month=2026-13")
 
         self.assertEqual(response.status_code, 400)
+
+    def test_envelopes_endpoint_returns_budget_status_and_monthly_spend(self):
+        self.category.budget = Decimal("20000")
+        self.category.save()
+        Transaction.objects.create(
+            user=self.user,
+            category=self.category,
+            amount=Decimal("16000"),
+            date=timezone.localdate(),
+        )
+
+        response = self.client.get("/api/envelopes/")
+
+        self.assertEqual(response.status_code, 200)
+        envelope = next(item for item in response.data if item["id"] == self.category.id)
+        self.assertEqual(Decimal(envelope["spent"]), Decimal("16000"))
+        self.assertEqual(Decimal(envelope["remaining"]), Decimal("4000"))
+        self.assertEqual(envelope["status"], "low")

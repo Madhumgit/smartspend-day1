@@ -15,9 +15,17 @@ class RegisterSerializer(serializers.ModelSerializer):
         return User.objects.create_user(**data)
 
 class CategorySerializer(serializers.ModelSerializer):
+    budget = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        min_value=Decimal("0.01"),
+        required=False,
+        allow_null=True,
+    )
+
     class Meta:
         model = Category
-        fields = ["id", "name", "icon", "color", "is_active"]
+        fields = ["id", "name", "icon", "color", "budget", "is_active"]
 
     def validate_name(self, name):
         same = Category.objects.filter(user=self.context["request"].user, name__iexact=name)

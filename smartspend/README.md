@@ -23,5 +23,6 @@ Open http://localhost:5173
 - POST /api/auth/login/     (username, password)
 - POST /api/parse/  (text) returns an unsaved transaction draft; supports amounts such as `15k`
 - GET /api/calendar/?month=YYYY-MM  returns the signed-in user's entries and totals by date
+- GET /api/envelopes/  returns per-category monthly spend, color, and optional budget status
 - GET, POST /api/categories/  ; PATCH, DELETE /api/categories/{id}/
 - GET, POST /api/transactions/ ; PATCH, DELETE /api/transactions/{id}/

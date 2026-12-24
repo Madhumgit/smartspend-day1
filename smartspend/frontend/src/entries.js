@@ -1,6 +1,7 @@
 import { api } from "./api";
 
 export const getMonth = (month) => api(`/calendar/?month=${month}`);
+export const getEnvelopes = () => api("/envelopes/");
 export const readText = (text) => api("/parse/", { text });
 export const saveEntry = (draft, inputMethod) =>
   api("/transactions/", { ...draft, input_method: inputMethod });
