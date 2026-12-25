@@ -276,7 +276,7 @@ export default function Expenses({ onLogout }) {
         </aside>
       </div>
 
-      <EnvelopeAssistant envelopes={envelopes} />
+      <EnvelopeAssistant envelopes={envelopes} onSaved={load} />
 
       {error && !dialogOpen && <p className="error planner-error" role="alert">{error}</p>}
       {saved && <div className="toast" role="status">Plan saved to your calendar!</div>}

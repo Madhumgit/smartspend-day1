@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { saveEntry, talkToCharacter } from "./entries";
 
 const colors = ["#F59E0B", "#38BDF8", "#F472B6", "#A78BFA", "#34D399", "#FB7185", "#22D3EE"];
 const entrances = ["jump", "peek", "walk"];
@@ -25,9 +26,9 @@ function categoryColor(envelope, index) {
   return colors[index % colors.length];
 }
 
-function Buddy() {
+function Buddy({ emotion, gesture }) {
   return (
-    <span className="envelope-buddy" aria-hidden="true">
+    <span className={`envelope-buddy emotion-${emotion} gesture-${gesture}`} aria-hidden="true">
       <span className="buddy-leg buddy-leg-left" />
       <span className="buddy-leg buddy-leg-right" />
       <span className="buddy-body">
@@ -44,14 +45,77 @@ function Buddy() {
   );
 }
 
-export default function EnvelopeAssistant({ envelopes = [] }) {
+export default function EnvelopeAssistant({ envelopes = [], onSaved }) {
   const [openedId, setOpenedId] = useState(null);
   const [entrance, setEntrance] = useState("jump");
+  const [emotion, setEmotion] = useState("happy");
+  const [gesture, setGesture] = useState("wave");
+  const [speech, setSpeech] = useState("I’m your money buddy. Open an envelope and I’ll share its spending summary.");
+  const [drafts, setDrafts] = useState([]);
+  const [message, setMessage] = useState("");
+  const [waiting, setWaiting] = useState(false);
+  const requestId = useRef(0);
   const opened = envelopes.find((envelope) => envelope.id === openedId);
 
+  async function askCharacter(category, text) {
+    const currentRequest = ++requestId.current;
+    setWaiting(true);
+    try {
+      const response = await talkToCharacter(category, text);
+      if (currentRequest !== requestId.current) return;
+      setSpeech(response.speech);
+      setEmotion(response.emotion);
+      setGesture(response.gesture);
+      setDrafts(response.drafts || []);
+    } catch (error) {
+      if (currentRequest === requestId.current) setSpeech(error.message);
+    } finally {
+      if (currentRequest === requestId.current) setWaiting(false);
+    }
+  }
+
   function toggleEnvelope(id) {
-    setOpenedId((current) => current === id ? null : id);
+    if (openedId === id) {
+      requestId.current += 1;
+      setOpenedId(null);
+      setDrafts([]);
+      setMessage("");
+      setSpeech("Open an envelope and I’ll share its spending summary.");
+      setWaiting(false);
+      return;
+    }
+    setOpenedId(id);
+    setDrafts([]);
+    setMessage("");
+    setSpeech("Let me check this envelope…");
     setEntrance(entrances[Math.floor(Math.random() * entrances.length)]);
+    setEmotion("happy");
+    setGesture("wave");
+    askCharacter(id, "");
+  }
+
+  async function sendMessage(event) {
+    event.preventDefault();
+    const text = message.trim();
+    if (!text || !openedId || waiting) return;
+    setMessage("");
+    setDrafts([]);
+    await askCharacter(openedId, text);
+  }
+
+  async function saveDraft(draft) {
+    setWaiting(true);
+    try {
+      await saveEntry(draft, "text");
+      setDrafts([]);
+      setSpeech("Saved! I’ve added it to your calendar.");
+      setGesture("jump");
+      await onSaved?.();
+    } catch (error) {
+      setSpeech(error.message);
+    } finally {
+      setWaiting(false);
+    }
   }
 
   return (
@@ -75,6 +139,7 @@ export default function EnvelopeAssistant({ envelopes = [] }) {
                 style={{ "--envelope-color": accent }}
                 key={envelope.id}
                 aria-expanded={isOpen}
+                aria-label={`${isOpen ? "Close" : "Open"} ${envelope.name} envelope`}
                 onClick={() => toggleEnvelope(envelope.id)}
               >
                 <span className="envelope-caption">
@@ -96,7 +161,7 @@ export default function EnvelopeAssistant({ envelopes = [] }) {
                   <span className="envelope-flap" />
                   <span className="envelope-front"><span>✦</span></span>
                 </span>
-                {isOpen && <Buddy />}
+                {isOpen && <Buddy emotion={emotion} gesture={gesture} />}
               </button>
             );
           })}
@@ -104,12 +169,26 @@ export default function EnvelopeAssistant({ envelopes = [] }) {
       ) : (
         <p className="envelope-empty">Your category envelopes will show up here.</p>
       )}
-      <p className="buddy-message" aria-live="polite">
-        {opened
-          ? `Hi! You’ve spent ${formatAmount(opened.spent)} on ${opened.name} this month. ${opened.budget ? `${formatAmount(opened.remaining)} remains in this envelope.` : "Set a budget any time to track what remains."}`
-          : "I’m your money buddy. Open an envelope and I’ll share its spending summary."}
-        <span> Smart chat is coming later.</span>
-      </p>
+      <p className={`buddy-message emotion-${emotion}`} aria-live="polite">{speech}</p>
+      {drafts.map((draft, index) => (
+        <div className="character-draft" key={`${draft.category}-${draft.amount}-${index}`}>
+          <span><strong>{formatAmount(draft.amount)}</strong> for {draft.category_name}</span>
+          <button className="primary" disabled={waiting} onClick={() => saveDraft(draft)}>Save draft</button>
+        </div>
+      ))}
+      <form className="buddy-chat-form" onSubmit={sendMessage}>
+        <input
+          aria-label="Message your money buddy"
+          placeholder={opened ? `Ask about ${opened.name} or tell me a plan…` : "Open an envelope to chat"}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          maxLength={300}
+          disabled={!openedId || waiting}
+        />
+        <button className="primary" disabled={!openedId || waiting || !message.trim()}>
+          {waiting ? "…" : "Send"}
+        </button>
+      </form>
     </section>
   );
 }

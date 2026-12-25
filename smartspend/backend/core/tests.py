@@ -87,3 +87,29 @@ class CalendarApiTests(TestCase):
         self.assertEqual(Decimal(envelope["spent"]), Decimal("16000"))
         self.assertEqual(Decimal(envelope["remaining"]), Decimal("4000"))
         self.assertEqual(envelope["status"], "low")
+
+    def test_character_opens_selected_envelope_with_local_summary(self):
+        response = self.client.post(
+            "/api/character/",
+            {"category": self.category.id, "text": ""},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(self.category.name, response.data["speech"])
+        self.assertIn(response.data["emotion"], ("happy", "worried"))
+        self.assertIsNone(response.data["audio"])
+
+    def test_character_returns_unsaved_confirmable_draft(self):
+        response = self.client.post(
+            "/api/character/",
+            {"category": self.category.id, "text": "I spent 1,500 on rent"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.data["drafts"]), 1)
+        draft = response.data["drafts"][0]
+        self.assertEqual(Decimal(draft["amount"]), Decimal("1500"))
+        self.assertEqual(draft["category"], self.category.id)
+        self.assertFalse(Transaction.objects.exists())

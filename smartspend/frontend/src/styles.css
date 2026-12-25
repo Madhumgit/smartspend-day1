@@ -218,13 +218,29 @@ h1{animation:pop .5s ease-out}
 .buddy-leg-right{right:15px}
 .buddy-badge{position:absolute;left:12px;top:8px;color:#75461e;font-size:.64rem;font-weight:900}
 .buddy-message{position:relative;margin:3px 0 0;padding:12px 14px;border:1px solid rgba(255,255,255,.1);border-left:3px solid #48d8b0;border-radius:4px 14px 14px 14px;background:linear-gradient(100deg,rgba(16,185,129,.09),rgba(255,255,255,.025));color:#d8d8d0;font-size:.79rem;line-height:1.55;animation:card-arrive .3s ease-out}
-.buddy-message span{color:#88887f;font-size:.72rem}
+.buddy-message.emotion-worried{border-left-color:#f6b84a;background:linear-gradient(100deg,rgba(246,184,74,.1),rgba(255,255,255,.025))}
+.buddy-message.emotion-shocked{border-left-color:#f472b6}
+.buddy-chat-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:3px}
+.buddy-chat-form input{min-width:0;height:44px;min-height:44px;border-color:#393934;background:#111}
+.buddy-chat-form .primary{min-height:44px;padding:0 17px;border:0;background:linear-gradient(105deg,#10b981,#16c79a)}
+.buddy-chat-form .primary:disabled,.character-draft .primary:disabled{cursor:wait;opacity:.6}
+.character-draft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid rgba(72,216,176,.25);border-radius:12px;background:rgba(16,185,129,.07);color:#e5e5dc;font-size:.79rem}
+.character-draft strong{color:#67dfba}
+.character-draft .primary{min-height:36px;padding:0 12px;border:0;border-radius:10px;background:linear-gradient(105deg,#10b981,#16c79a);font-size:.77rem}
+.emotion-worried .buddy-head{transform:rotate(-8deg)}
+.emotion-shocked .buddy-eye{width:5px;height:7px}
+.gesture-nod .buddy-head{animation:buddy-nod .55s ease-in-out 2}
+.gesture-point .buddy-arm-right{animation:buddy-point .6s ease-in-out 2}
+.gesture-jump .buddy-body{animation:buddy-bob .45s ease-in-out 2 alternate}
 .envelope-empty{margin:0;padding:16px;border:1px dashed rgba(255,255,255,.12);border-radius:14px;color:#999;font-size:.82rem}
 @keyframes envelope-border-spin{to{transform:rotate(360deg)}}
 @keyframes buddy-jump{0%{opacity:0;transform:translate(-50%,35px) scale(.55)}55%{opacity:1;transform:translate(-50%,-22px) scale(1.12)}75%{transform:translate(-50%,4px) scale(.96)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes buddy-peek{0%{opacity:0;transform:translate(-50%,48px) rotate(-12deg) scale(.7)}55%{opacity:1;transform:translate(-50%,-10px) rotate(7deg) scale(1.04)}100%{opacity:1;transform:translate(-50%,0) rotate(0) scale(1)}}
 @keyframes buddy-walk{0%{opacity:0;transform:translate(-105%,15px) rotateY(-30deg) scale(.78)}45%{opacity:1;transform:translate(-40%,-5px) rotateY(18deg) scale(1)}70%{transform:translate(-57%,2px) rotateY(-10deg) scale(.98)}100%{opacity:1;transform:translate(-50%,0) rotateY(0) scale(1)}}
 @keyframes buddy-wave{to{transform:rotate(-28deg)}}
+@keyframes buddy-nod{50%{transform:rotateY(-12deg) translateY(3px) rotate(7deg)}}
+@keyframes buddy-point{50%{transform:rotate(-74deg) translateY(-2px)}}
+@keyframes buddy-bob{to{transform:translateY(-5px)}}
 @media(max-width:650px){.envelope-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-envelope{height:144px;min-height:144px}.envelope-section-heading h2{font-size:1.08rem}}
 @media(max-width:380px){.envelope-grid{gap:8px}.category-envelope{padding:9px}.envelope-caption{align-items:flex-start;flex-direction:column;gap:3px}.envelope-pocket{left:9px;right:9px}}
-@media(prefers-reduced-motion:reduce){.category-envelope::before{animation:none}.category-envelope.is-open .envelope-buddy{animation:none;opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.category-envelope::before{animation:none}.category-envelope.is-open .envelope-buddy,.gesture-nod .buddy-head,.gesture-point .buddy-arm-right,.gesture-jump .buddy-body{animation:none;opacity:1}.category-envelope.is-open .envelope-buddy{transform:translate(-50%,0) scale(1)}}
