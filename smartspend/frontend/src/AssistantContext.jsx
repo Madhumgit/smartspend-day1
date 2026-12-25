@@ -3,7 +3,7 @@ import { useLocation } from "react-router-dom";
 import { askAssistant, askAssistantVoice, getCategories, getVoiceStatus, saveEntry } from "./entries";
 import useVoiceRecorder from "./useVoiceRecorder.js";
 import MascotWidget from "./MascotWidget.jsx";
-import { getCurrency, money, prettyDate, todayISO } from "./format.js";
+import { getCurrency, money, monthTitle, prettyDate, todayISO } from "./format.js";
 
 const AssistantContext = createContext(null);
 
@@ -93,6 +93,7 @@ export function AssistantProvider({ children }) {
   const [categories, setCategories] = useState([]);
   const [input, setInput] = useState("");
   const [language, setLanguageState] = useState(() => readStored("smartspend_lang", "auto"));
+  const [monthContext, setMonthContextState] = useState(null);
 
   // ---- refs -----------------------------------------------------------------
   const reqRef = useRef(0);
@@ -113,6 +114,7 @@ export function AssistantProvider({ children }) {
   const recordingRef = useRef(false);
   const micPendingRef = useRef(false);
   const runVoiceRef = useRef(null);
+  const monthContextRef = useRef(null);
 
   historyRef.current = history;
   languageRef.current = language;
@@ -278,6 +280,27 @@ export function AssistantProvider({ children }) {
     if (recorderRef.current) recorderRef.current.cancel();
   }, [clearCelebrate, stopAudio]);
 
+  const setMonthContext = useCallback((month) => {
+    const next = month || null;
+    if (monthContextRef.current === next) return;
+    monthContextRef.current = next;
+    setMonthContextState(next);
+    interruptAll();
+    historyRef.current = [];
+    setHistory([]);
+    lastTurnRef.current = null;
+    setLastTurn(null);
+    setLastHeard("");
+    setSources([]);
+    setGeneratedBy(null);
+    setNotice("");
+    if (next) {
+      setCaption(`Now focused on ${monthTitle(next)}. Ask about this month, or say "previous month" to review earlier records.`);
+      setCaptionKind("info");
+      setGesture("point");
+    }
+  }, [interruptAll]);
+
   // ---- message handling -----------------------------------------------------
   const clearTurnExtras = () => {
     clearCelebrate();
@@ -332,7 +355,7 @@ export function AssistantProvider({ children }) {
     }
     const notes = [];
     if (!res.audio) {
-      if (!res.voice_ready) notes.push("Voice replies are off until SARVAM_API_KEY is added to backend/.env. Text answers still work.");
+      if (!res.voice_ready) notes.push("Voice is off: add SARVAM_API_KEY to backend/.env (not backend/.env.example) and restart Django. Text answers still work.");
       else if (res.audio_error) notes.push(`Voice audio was unavailable: ${res.audio_error}`);
     }
     if (res.llm_error && res.generated_by !== "sarvam") notes.push("Sarvam AI is busy right now, so this reply comes from SmartSpend's deterministic rules.");
@@ -359,7 +382,8 @@ export function AssistantProvider({ children }) {
         {
           text: text.slice(0, 400),
           page: pageRef.current,
-          session_key: sessionKey,
+          session_key: monthContextRef.current ? `${sessionKey}-${monthContextRef.current}` : sessionKey,
+          month: monthContextRef.current || undefined,
           language: languageParam(),
           history: historyPayload(),
         },
@@ -390,7 +414,8 @@ export function AssistantProvider({ children }) {
         {
           blob,
           page: pageRef.current,
-          session_key: sessionKey,
+          session_key: monthContextRef.current ? `${sessionKey}-${monthContextRef.current}` : sessionKey,
+          month: monthContextRef.current || undefined,
           language: languageParam(),
           history: historyPayload(),
         },
@@ -476,7 +501,7 @@ export function AssistantProvider({ children }) {
     setNotice(
       turn.voice_ready
         ? "No audio was returned for that reply, so there is nothing to replay."
-        : "Voice replies are off until SARVAM_API_KEY is added to backend/.env. The caption shows the full reply.",
+        : "Voice is off: add SARVAM_API_KEY to backend/.env (not backend/.env.example) and restart Django. The caption shows the full reply.",
     );
   };
 
@@ -501,7 +526,7 @@ export function AssistantProvider({ children }) {
   };
 
   /** Ask the assistant on behalf of a page (calculator, quick-add). Race-safe. */
-  const askFromPage = async (text, { voice: withVoice = true, page = pageRef.current } = {}) => {
+  const askFromPage = async (text, { voice: withVoice = true, page = pageRef.current, month = monthContextRef.current } = {}) => {
     const clean = String(text || "").trim().slice(0, 400);
     if (!clean) return null;
     if (abortRef.current) {
@@ -521,7 +546,8 @@ export function AssistantProvider({ children }) {
       {
         text: clean,
         page,
-        session_key: sessionKey,
+        session_key: month ? `${sessionKey}-${month}` : sessionKey,
+        month: month || undefined,
         language: languageParam(),
         history: historyPayload(),
         voice: withVoice,
@@ -611,6 +637,10 @@ export function AssistantProvider({ children }) {
     // Do not abort an in-flight request when navigating; only refresh the idle caption.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageKey]);
+
+  useEffect(() => {
+    if (pageKey !== "expenses") setMonthContext(null);
+  }, [pageKey, setMonthContext]);
 
   useEffect(
     () => () => {
@@ -710,6 +740,8 @@ export function AssistantProvider({ children }) {
     categories,
     pageKey,
     sessionKey,
+    monthContext,
+    setMonthContext,
   };
 
   return (

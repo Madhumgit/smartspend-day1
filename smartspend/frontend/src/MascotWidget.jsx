@@ -225,7 +225,7 @@ export default function MascotWidget() {
                 title={
                   voice.ready
                     ? `Speech in: ${voice.stt_model || "saaras"} · Speech out: ${voice.tts_model || "bulbul"}`
-                    : "Add SARVAM_API_KEY to backend/.env to enable voice"
+                    : "Add SARVAM_API_KEY to backend/.env (not backend/.env.example) and restart Django to enable voice"
                 }
               >
                 <i aria-hidden="true" />

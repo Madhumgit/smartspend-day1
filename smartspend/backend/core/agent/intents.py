@@ -56,7 +56,8 @@ LABEL_AMOUNT_TAG_RE = re.compile(
 )
 WORD_AMOUNT_RE = re.compile(r"\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:hundred|thousand)\b", re.I)
 ANALYSIS_RE = re.compile(
-    r"\b(?:weekly|monthly|this\s+week|last\s+week|this\s+month|last\s+month|previous\s+(?:week|month)"
+    r"\b(?:weekly|monthly|this\s+week|last\s+week|this\s+month|last\s+month|previous\s+(?:week|month|data)"
+    r"|past\s+month|earlier\s+month"
     r"|trend|trends|compare|comparison|report|analysis|analy[sz]e|review|unusual|anomal"
     r"|highest|biggest|largest|top\s+(?:category|spend|expense)|overspen|where\s+(?:is|did)\s+my\s+money"
     r"|how\s+much\s+did\s+i\s+spend|how\s+much\s+have\s+i\s+spent|how\s+much\s+did\s+i\s+earn|total\s+(?:spending|expenses|income)"

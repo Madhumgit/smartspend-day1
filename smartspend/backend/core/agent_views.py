@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import UserRateThrottle
 
 from . import sarvam
+from .agent import tools
 from .agent.engine import run_assistant
 from .safety import clean_user_text
 
@@ -43,6 +44,10 @@ def assistant(request):
         category = None
     session_key = data.get("session_key") if isinstance(data.get("session_key"), str) else "default"
     language = data.get("language") if isinstance(data.get("language"), str) else None
+    month_value = data.get("month")
+    month = tools.normalize_month_context(month_value) if month_value is not None else None
+    if month_value is not None and month is None:
+        return Response({"month": ["Enter a valid calendar month in YYYY-MM format."]}, status=400)
     # Text callers can opt out of speech synthesis (e.g. the quick-add parser on the Expenses page).
     voice = data.get("voice", True) is not False
     result = run_assistant(
@@ -55,6 +60,7 @@ def assistant(request):
         language=language,
         input_method="text",
         voice=voice,
+        month=month,
     )
     return Response(result)
 
@@ -68,6 +74,10 @@ def assistant_voice(request):
         return Response({"detail": "No audio recording was received."}, status=400)
     if upload.size > MAX_AUDIO_BYTES:
         return Response({"detail": "That recording is too long. Keep voice notes under 20 seconds."}, status=413)
+    month_value = request.data.get("month")
+    month = tools.normalize_month_context(month_value) if month_value is not None else None
+    if month_value is not None and month is None:
+        return Response({"month": ["Enter a valid calendar month in YYYY-MM format."]}, status=400)
     if not sarvam.voice_ready():
         return Response(
             {"detail": "Voice needs SARVAM_API_KEY on the server. Add it to backend/.env and restart Django."},
@@ -98,6 +108,7 @@ def assistant_voice(request):
         session_key=session_key or "default",
         language=language,
         input_method="voice",
+        month=month,
     )
     result["transcript"] = heard["transcript"]
     result["detected_language"] = heard.get("language_code")

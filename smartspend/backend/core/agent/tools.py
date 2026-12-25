@@ -6,6 +6,7 @@ accept code or SQL from the model or the user, and all numbers come from
 """
 import json
 import re
+from calendar import monthrange
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -26,6 +27,41 @@ PAYMENT_WORDS = {
     "wallet": "wallet",
 }
 DATE_WORDS_RE = re.compile(r"\b(?:today|yesterday|day\s+before\s+yesterday|\d{4}-\d{2}-\d{2}|\d{1,2}[/-]\d{1,2})\b")
+MONTH_CONTEXT_RE = re.compile(r"^\d{4}-(?:0[1-9]|1[0-2])$")
+MONTH_NAMES_RE = re.compile(
+    r"\b(?:in|for|during|of)\s+"
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+    r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+    r"(?:\s+(20\d{2}))?\b",
+    re.I,
+)
+MONTH_WITH_YEAR_RE = re.compile(
+    r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|"
+    r"jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+    r"\s+(20\d{2})\b",
+    re.I,
+)
+
+
+def normalize_month_context(value):
+    """Return a valid YYYY-MM calendar month, or None when no valid month was supplied."""
+    if not isinstance(value, str) or not MONTH_CONTEXT_RE.fullmatch(value):
+        return None
+    try:
+        date.fromisoformat(f"{value}-01")
+    except ValueError:
+        return None
+    return value
+
+
+def _named_month(text):
+    match = MONTH_NAMES_RE.search(text) or MONTH_WITH_YEAR_RE.search(text)
+    if not match:
+        return None
+    name = match.group(1).lower()[:3]
+    month = next(index for index, value in enumerate(finance.MONTH_NAMES, 1) if value[:3].lower() == name)
+    year_text = match.group(2)
+    return month, int(year_text) if year_text else None
 
 
 # ---------------------------------------------------------------- snapshot
@@ -196,18 +232,36 @@ def tool_draft_transaction(user, text, *, categories=None, today=None, use_llm=T
 
 
 # ---------------------------------------------------------------- reports / goals
-def tool_period_report(user, text="", today=None):
-    """Pick this/previous week or month from the wording and compute the report."""
+def tool_period_report(user, text="", today=None, default_month=None):
+    """Resolve the requested report period relative to the selected calendar month."""
     today = today or timezone.localdate()
     low = (text or "").lower()
-    if re.search(r"\b(?:last|previous)\s+month\b", low):
-        year, month = finance.add_months(today.year, today.month, -1)
+    context = normalize_month_context(default_month)
+    if context:
+        context_year, context_month = map(int, context.split("-"))
+        context_day = min(today.day, monthrange(context_year, context_month)[1])
+        anchor = date(context_year, context_month, context_day)
+    else:
+        context_year, context_month = today.year, today.month
+        anchor = today
+
+    if re.search(r"\b(?:last|previous)\s+(?:month|data)\b|\b(?:past|earlier)\s+month\b", low):
+        year, month = finance.add_months(context_year, context_month, -1)
+        return "monthly", finance.monthly_report(user, year, month, today), {"year": year, "month": month}
+    explicit_month = re.search(r"\b\d{4}-(?:0[1-9]|1[0-2])\b", low)
+    if explicit_month:
+        year, month = map(int, explicit_month.group(0).split("-"))
+        return "monthly", finance.monthly_report(user, year, month, today), {"year": year, "month": month}
+    named_month = _named_month(low)
+    if named_month:
+        month, year = named_month
+        year = year or context_year - (1 if month > context_month else 0)
         return "monthly", finance.monthly_report(user, year, month, today), {"year": year, "month": month}
     if re.search(r"\b(?:week|weekly)\b", low):
-        anchor = today - timedelta(days=7) if re.search(r"\b(?:last|previous)\s+week\b", low) else today
-        return "weekly", finance.weekly_report(user, anchor=anchor, today=today), {"anchor": anchor.isoformat()}
-    if re.search(r"\b(?:month|monthly|this\s+month)\b", low):
-        return "monthly", finance.monthly_report(user, today.year, today.month, today), {"year": today.year, "month": today.month}
+        week_anchor = anchor - timedelta(days=7) if re.search(r"\b(?:last|previous)\s+week\b", low) else anchor
+        return "weekly", finance.weekly_report(user, anchor=week_anchor, today=today), {"anchor": week_anchor.isoformat()}
+    if context or re.search(r"\b(?:month|monthly|this\s+month)\b", low):
+        return "monthly", finance.monthly_report(user, context_year, context_month, today), {"year": context_year, "month": context_month}
     return None, None, None
 
 

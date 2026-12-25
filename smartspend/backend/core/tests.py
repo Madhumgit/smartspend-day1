@@ -13,6 +13,7 @@ from rest_framework.test import APIClient
 from .models import Category, Transaction, User
 from .parser import parse
 from .sarvam import SarvamError
+from .agent.engine import run_assistant
 
 AUDIO_B64 = base64.b64encode(b"RIFF....WAVEfake-audio").decode()
 
@@ -121,6 +122,74 @@ class CalendarApiTests(TestCase):
         self.assertEqual(Decimal(draft["amount"]), Decimal("1500"))
         self.assertEqual(draft["category"], self.category.id)
         self.assertFalse(Transaction.objects.exists())
+
+
+class AssistantMonthContextTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="month-planner", password="test-password")
+        self.category = Category.objects.create(user=self.user, name="Food")
+        for amount, when in (
+            ("200", date(2026, 2, 4)),
+            ("500", date(2026, 3, 4)),
+            ("999", date(2026, 12, 4)),
+        ):
+            Transaction.objects.create(
+                user=self.user,
+                category=self.category,
+                amount=Decimal(amount),
+                date=when,
+            )
+
+    @patch("core.agent.engine.sarvam.voice_ready", return_value=False)
+    def test_default_report_uses_the_selected_calendar_month(self, _voice_ready):
+        response = run_assistant(
+            self.user,
+            "How much did I spend?",
+            today=date(2026, 12, 24),
+            month="2026-03",
+            voice=False,
+        )
+
+        self.assertEqual(response["report_period"], "March 2026")
+        self.assertIn("₹500", " ".join(response["facts"]))
+        self.assertNotIn("₹999", " ".join(response["facts"]))
+
+    @patch("core.agent.engine.sarvam.voice_ready", return_value=False)
+    def test_previous_data_is_relative_to_the_selected_month(self, _voice_ready):
+        response = run_assistant(
+            self.user,
+            "Show me the previous data",
+            today=date(2026, 12, 24),
+            month="2026-03",
+            voice=False,
+        )
+
+        self.assertEqual(response["report_period"], "February 2026")
+        self.assertIn("₹200", " ".join(response["facts"]))
+
+    def test_assistant_api_forwards_selected_month(self):
+        client = APIClient()
+        client.force_authenticate(self.user)
+        with patch("core.agent_views.run_assistant", return_value={"speech": "ok"}) as run:
+            response = client.post(
+                "/api/assistant/",
+                {"text": "How much did I spend?", "month": "2026-03"},
+                format="json",
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(run.call_args.kwargs["month"], "2026-03")
+
+    def test_assistant_api_rejects_invalid_month_context(self):
+        client = APIClient()
+        client.force_authenticate(self.user)
+        response = client.post(
+            "/api/assistant/",
+            {"text": "How much did I spend?", "month": "2026-13"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 400)
 
 
 def fake_sarvam_client(speech="You've spent ₹0 in Rent this month."):

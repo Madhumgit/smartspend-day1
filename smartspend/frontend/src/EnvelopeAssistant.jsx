@@ -191,7 +191,7 @@ export default function EnvelopeAssistant({ envelopes = [], openedId = null, onS
     if (voice.ready === false) {
       setEmotion("worried");
       setGesture("nod");
-      setNotice("Voice is off: add SARVAM_API_KEY to backend/.env and restart Django.");
+      setNotice("Voice is off: add SARVAM_API_KEY to backend/.env (not backend/.env.example) and restart Django.");
       return;
     }
     stopSpeech();
@@ -268,7 +268,7 @@ export default function EnvelopeAssistant({ envelopes = [], openedId = null, onS
           title={
             voiceOnline
               ? `Voice: Sarvam ${voice.tts_model || "Bulbul"} (TTS) + ${voice.stt_model || "Saaras"} (STT)`
-              : "Add SARVAM_API_KEY to backend/.env and restart Django to turn on Sarvam voice."
+              : "Add SARVAM_API_KEY to backend/.env (not backend/.env.example) and restart Django to turn on Sarvam voice."
           }
         >
           <i aria-hidden="true" />

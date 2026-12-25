@@ -28,6 +28,8 @@ To switch voice on, copy `backend/.env.example` to `backend/.env`, paste your ke
 
     SARVAM_API_KEY=your_sarvam_api_key_here
 
+`backend/.env.example` is only a template; Django reads the key from `backend/.env`.
+
 Without a key the app still works: text chat uses a local fallback reply and the mic shows a "Voice is off" notice.
 
 ## API (send `Authorization: Token <token>` after login)

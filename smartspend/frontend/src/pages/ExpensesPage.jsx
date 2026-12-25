@@ -203,6 +203,10 @@ export default function ExpensesPage() {
   // ---- calculator state -------------------------------------------------------
   const [calc, setCalc] = useState({ result: null, speech: "", error: "", history: [], busy: false, input: "" });
 
+  useEffect(() => {
+    assistant.setMonthContext(month);
+  }, [assistant.setMonthContext, month]);
+
   const loadCategories = useCallback(() => {
     getCategories()
       .then((list) => setCategories(list || []))

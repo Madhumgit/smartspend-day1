@@ -117,13 +117,23 @@ def _report_speech(report, tips=None):
     return " ".join(parts)
 
 
-def _budget_speech(summary):
-    totals = summary["totals"]
-    budget = summary["budget"]
+def _budget_speech(summary, report=None):
+    if report:
+        totals = report["totals"]
+        budget = report.get("budget") or {}
+        spend = totals["expense"]
+        income = totals["income"]
+        period_label = report["label"]
+    else:
+        totals = summary["totals"]
+        budget = summary["budget"]
+        spend = totals["total_expenses"]
+        income = totals["total_income"]
+        period_label = "this month"
     if not budget.get("monthly_budget"):
         return (
-            f"I don't have a monthly budget for you yet. This month you've spent {inr(totals['total_expenses'])} "
-            f"and received {inr(totals['total_income'])}. Set a monthly budget in Profile and I'll track what's left."
+            f"I don't have a monthly budget for you yet. In {period_label} you've spent {inr(spend)} "
+            f"and received {inr(income)}. Set a monthly budget in Profile and I'll track what's left."
         )
     remaining = D(budget["budget_remaining"])
     if remaining < 0:
@@ -280,7 +290,7 @@ def _fallback_answer(user, intent, text, summary, report, hits, goals, tips, tod
             return _report_speech(report, tips)
         return _overview_fallback(user, summary, today)
     if intent == "budget":
-        return _budget_speech(summary)
+        return _budget_speech(summary, report)
     if intent == "goals":
         return _goals_speech(goals)
     if intent == "spending_query":
@@ -292,51 +302,56 @@ def _fallback_answer(user, intent, text, summary, report, hits, goals, tips, tod
 
 # ---------------------------------------------------------------- facts & LLM
 def _fact_lines(summary, report=None):
-    totals = summary["totals"]
     facts = []
     if report:
         t = report["totals"]
         unit = "week" if report["period_type"] == "weekly" else "month"
         facts.append(
+            f"Reporting period: {report['label']}. If the user asks for the previous {unit}, use {report['previous_label']}."
+        )
+        facts.append(
             f"{report['label']}: income {inr(t['income'])}, expenses {inr(t['expense'])}, net savings {inr(t['net'])} "
             f"({_pct_text(t['savings_rate'])} savings rate), {t['count']} transactions."
         )
-        if t["count"]:
-            facts.append(
-                f"Previous {unit} ({report['previous_label']}): income {inr(report['previous']['income'])}, "
-                f"expenses {inr(report['previous']['expense'])}, net savings {inr(report['previous']['net'])}."
-            )
-            change = report["comparison"].get("expense_change_percent")
-            if change is not None:
-                facts.append(f"Expense change versus the previous {unit}: {D(change):+.1f}%.")
-            top = report.get("highest_category")
-            if top:
-                facts.append(f"Highest spending category: {top['name']} {inr(top['total'])} ({_pct_text(top['share'])}).")
-            low = report.get("lowest_category")
-            if low:
-                facts.append(f"Lowest spending category: {low['name']} {inr(low['total'])} ({_pct_text(low['share'])}).")
-            if report.get("unusual_days"):
-                first = report["unusual_days"][0]
-                facts.append(f"Unusual spending day: {first['date']} with {inr(first['amount'])} ({first['reason']})")
-            if report.get("recurring"):
-                facts.append("Recurring pattern: " + report["recurring"][0]["detail"])
-            budget = report.get("budget")
-            if budget and budget.get("monthly_budget") and report["period_type"] == "monthly":
-                facts.append(
-                    f"Monthly budget {inr(budget['monthly_budget'])}; spent {inr(budget['month_spend'])}; "
-                    f"remaining {inr(budget['budget_remaining'])}; status {budget['status']}."
-                )
-    else:
         facts.append(
-            f"This month so far ({summary['month_label']}): income {inr(totals['total_income'])}, expenses "
-            f"{inr(totals['total_expenses'])}, net savings {inr(totals['available_savings'])} "
-            f"({_pct_text(totals['savings_rate'])} savings rate)."
+            f"Previous {unit} ({report['previous_label']}): income {inr(report['previous']['income'])}, "
+            f"expenses {inr(report['previous']['expense'])}, net savings {inr(report['previous']['net'])}."
         )
+        change = report["comparison"].get("expense_change_percent")
+        if change is not None:
+            facts.append(f"Expense change versus the previous {unit}: {D(change):+.1f}%.")
+        for label, category in (
+            ("Highest", report.get("highest_category")),
+            ("Lowest", report.get("lowest_category")),
+        ):
+            if category:
+                facts.append(f"{label} spending category: {category['name']} {inr(category['total'])} ({_pct_text(category['share'])}).")
+        categories = report.get("categories") or []
+        if categories:
+            facts.append("Top categories in this reporting period: " + "; ".join(
+                f"{item['name']} {inr(item['total'])} ({_pct_text(item['share'])})" for item in categories[:4]
+            ) + ".")
+        if report.get("unusual_days"):
+            first = report["unusual_days"][0]
+            facts.append(f"Unusual spending day: {first['date']} with {inr(first['amount'])} ({first['reason']})")
+        if report.get("recurring"):
+            facts.append("Recurring pattern: " + report["recurring"][0]["detail"])
+        budget = report.get("budget") or {}
+        if budget.get("monthly_budget") and report["period_type"] == "monthly":
+            facts.append(
+                f"Monthly budget {inr(budget['monthly_budget'])}; spent {inr(budget['month_spend'])}; "
+                f"remaining {inr(budget['budget_remaining'])}; status {budget['status']}."
+            )
+        return facts[:12]
+
+    totals = summary["totals"]
+    facts.append(
+        f"This month so far ({summary['month_label']}): income {inr(totals['total_income'])}, expenses "
+        f"{inr(totals['total_expenses'])}, net savings {inr(totals['available_savings'])} "
+        f"({_pct_text(totals['savings_rate'])} savings rate)."
+    )
     facts.append(f"All-time recorded balance (income minus expenses): {inr(totals['total_balance'])}.")
-    if report:
-        budget = summary["budget"]
-    else:
-        budget = summary["budget"]
+    budget = summary["budget"]
     if budget.get("monthly_budget"):
         facts.append(
             f"This month's budget: {inr(budget['monthly_budget'])}; spent {inr(budget['month_spend'])}; "
@@ -461,10 +476,11 @@ def _draft_speech(draft):
 # ---------------------------------------------------------------- entry point
 def run_assistant(
     user, text, *, page="", category=None, history=None, session_key="default",
-    language=None, today=None, input_method="text", voice=True,
+    language=None, today=None, input_method="text", voice=True, month=None,
 ):
     """Run the full assistant pipeline and return a JSON-safe response dict."""
     today = today or timezone.localdate()
+    month_context = tools.normalize_month_context(month)
     text = clean_user_text(text)
     history = clean_history(history)
     session_key = (str(session_key or "default")[:MAX_SESSION] or "default")
@@ -584,22 +600,30 @@ def run_assistant(
     low = text.lower()
     report = None
     kind = None
-    if intent == "analysis" or re.search(r"\b(?:week|weekly|last\s+month|previous\s+month|this\s+month)\b", low):
-        kind, candidate, _ = tools.tool_period_report(user, text, today)
+    if intent == "analysis" or re.search(
+        r"\b(?:week|weekly|last\s+month|previous\s+(?:month|data)|this\s+month|past\s+month|earlier\s+month)\b",
+        low,
+    ):
+        kind, candidate, _ = tools.tool_period_report(user, text, today, month_context)
         if candidate is not None:
             report = candidate
         if report is None:
-            report = finance.monthly_report(user, today.year, today.month, today)
+            year, selected_month = map(int, month_context.split("-")) if month_context else (today.year, today.month)
+            report = finance.monthly_report(user, year, selected_month, today)
             kind = "monthly"
-        if intent == "spending_query" and re.search(r"\b(?:week|weekly)\b", low):
-            report = finance.weekly_report(user, anchor=today, today=today)
-            kind = "weekly"
+    elif intent == "budget" and month_context and not re.search(
+        r"\b(?:all\s+time|balance|total\s+savings)\b", low,
+    ):
+        kind, report, _ = tools.tool_period_report(user, text, today, month_context)
     elif intent == "spending_query" and re.search(r"\b(?:week|weekly)\b", low):
         report = finance.weekly_report(user, anchor=today, today=today)
         kind = "weekly"
     elif intent == "spending_query" and not re.search(r"\b(?:all\s+time|balance|total\s+savings)\b", low):
-        report = finance.monthly_report(user, today.year, today.month, today)
-        kind = "monthly"
+        kind, report, _ = tools.tool_period_report(user, text, today, month_context)
+        if report is None:
+            year, selected_month = map(int, month_context.split("-")) if month_context else (today.year, today.month)
+            report = finance.monthly_report(user, year, selected_month, today)
+            kind = "monthly"
 
     goals = summary["goals"] if intent in ("goals", "unknown", "literacy") else None
     tips = finance.improvement_opportunities(user, report, today) if report else []
