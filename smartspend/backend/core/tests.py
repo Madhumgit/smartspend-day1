@@ -1,12 +1,20 @@
 from datetime import date
 from decimal import Decimal
+import base64
+import json
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
-from django.test import TestCase
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
 from .models import Category, Transaction, User
 from .parser import parse
+from .sarvam import SarvamError
+
+AUDIO_B64 = base64.b64encode(b"RIFF....WAVEfake-audio").decode()
 
 
 class SpendingParserTests(TestCase):
@@ -113,3 +121,134 @@ class CalendarApiTests(TestCase):
         self.assertEqual(Decimal(draft["amount"]), Decimal("1500"))
         self.assertEqual(draft["category"], self.category.id)
         self.assertFalse(Transaction.objects.exists())
+
+
+def fake_sarvam_client(speech="You've spent ₹0 in Rent this month."):
+    convert = MagicMock(return_value=SimpleNamespace(audios=[AUDIO_B64]))
+    transcribe = MagicMock(
+        return_value=SimpleNamespace(transcript="I spent 1,500 on rent", language_code="en-IN")
+    )
+    completions_v2 = MagicMock(
+        return_value=SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(content=speech),
+                    finish_reason="stop",
+                )
+            ]
+        )
+    )
+    return SimpleNamespace(
+        text_to_speech=SimpleNamespace(convert=convert),
+        speech_to_text=SimpleNamespace(transcribe=transcribe),
+        chat=SimpleNamespace(completions_v2=completions_v2),
+    )
+
+
+@override_settings(SARVAM_API_KEY="test-key")
+class SarvamCharacterTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="planner", password="test-password")
+        self.category = Category.objects.create(user=self.user, name="Rent", color="#F59E0B")
+        self.client.force_authenticate(self.user)
+
+    def test_character_uses_sarvam_llm_and_bulbul_audio(self):
+        client = fake_sarvam_client("You spent rupees 0 on Rent this month, so you're on track!")
+        with patch("core.sarvam._client", return_value=client):
+            response = self.client.post(
+                "/api/character/",
+                {"category": self.category.id, "text": "How is my rent budget?"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Rent", response.data["speech"])
+        self.assertTrue(response.data["audio"].startswith("data:audio/wav;base64,"))
+        self.assertEqual(response.data["provider"], "sarvam")
+        self.assertTrue(response.data["voice_ready"])
+        # LLM request carries the live envelope data.
+        messages = client.chat.completions_v2.call_args.kwargs["messages"]
+        system = messages[0]["content"]
+        self.assertIn("Rent", system)
+        self.assertEqual(messages[-1]["content"], "How is my rent budget?")
+        # Bulbul TTS request.
+        tts_args = client.text_to_speech.convert.call_args.kwargs
+        self.assertEqual(tts_args["model"], "bulbul:v4-flash")
+        self.assertEqual(tts_args["language_code"], "en-IN")
+        self.assertEqual(tts_args["speaker"], "aparna_en_companion")
+        self.assertTrue(tts_args["enable_preprocessing"])
+        self.assertEqual(tts_args["output_audio_codec"], "wav")
+
+    def test_character_falls_back_to_local_reply_when_llm_fails(self):
+        with patch("core.sarvam.chat", side_effect=SarvamError("down")), \
+             patch("core.sarvam.text_to_speech", return_value="data:audio/wav;base64," + AUDIO_B64):
+            response = self.client.post(
+                "/api/character/",
+                {"category": self.category.id, "text": ""},
+                format="json",
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("Rent", response.data["speech"])
+        self.assertEqual(response.data["audio"], "data:audio/wav;base64," + AUDIO_B64)
+
+    def test_character_voice_transcribes_replies_and_speaks(self):
+        audio = SimpleUploadedFile("note.webm", b"fake-webm-audio", content_type="audio/webm")
+        client = fake_sarvam_client("Got it! ₹1,500 for Rent is ready as a draft. Tap Save draft to add it.")
+        with patch("core.sarvam._client", return_value=client):
+            response = self.client.post(
+                "/api/character/voice/",
+                {
+                    "audio": audio,
+                    "category": self.category.id,
+                    "history": json.dumps([{"role": "user", "content": "Hi"}]),
+                },
+                format="multipart",
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["transcript"], "I spent 1,500 on rent")
+        self.assertEqual(len(response.data["drafts"]), 1)
+        self.assertEqual(Decimal(response.data["drafts"][0]["amount"]), Decimal("1500"))
+        self.assertTrue(response.data["audio"].startswith("data:audio/wav;base64,"))
+        stt_args = client.speech_to_text.transcribe.call_args.kwargs
+        self.assertEqual(stt_args["model"], "saaras:v4")
+        self.assertEqual(stt_args["language_code"], "unknown")
+
+    def test_transcribe_endpoint_returns_sarvam_transcript(self):
+        audio = SimpleUploadedFile("plan.webm", b"fake-webm-audio", content_type="audio/webm")
+        with patch("core.sarvam._client", return_value=fake_sarvam_client()):
+            response = self.client.post("/api/transcribe/", {"audio": audio}, format="multipart")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["transcript"], "I spent 1,500 on rent")
+        self.assertEqual(response.data["language_code"], "en-IN")
+
+    def test_voice_status_reports_ready(self):
+        response = self.client.get("/api/voice/status/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["ready"])
+        self.assertEqual(response.data["provider"], "sarvam")
+
+
+@override_settings(SARVAM_API_KEY="")
+class VoiceWithoutKeyTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.user = User.objects.create_user(username="planner", password="test-password")
+        self.client.force_authenticate(self.user)
+
+    def test_voice_endpoints_explain_missing_key(self):
+        audio = SimpleUploadedFile("note.webm", b"fake-webm-audio", content_type="audio/webm")
+        voice = self.client.post("/api/character/voice/", {"audio": audio}, format="multipart")
+        transcribe = self.client.post("/api/transcribe/", {"audio": audio}, format="multipart")
+        status = self.client.get("/api/voice/status/")
+        self.assertEqual(voice.status_code, 503)
+        self.assertIn("SARVAM_API_KEY", voice.data["detail"])
+        self.assertEqual(transcribe.status_code, 503)
+        self.assertFalse(status.data["ready"])
+
+    def test_character_still_works_without_key(self):
+        category = Category.objects.create(user=self.user, name="Food")
+        response = self.client.post("/api/character/", {"category": category.id, "text": ""}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data["audio"])
+        self.assertFalse(response.data["voice_ready"])
+        self.assertIn("Food", response.data["speech"])

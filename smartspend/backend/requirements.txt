@@ -4,3 +4,4 @@ django-cors-headers>=4.4
 dj-database-url
 psycopg[binary]
 gunicorn
+sarvamai>=0.1.52
