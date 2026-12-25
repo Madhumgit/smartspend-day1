@@ -93,7 +93,7 @@ function CalcResult({ result }) {
   const projection = result.projection;
   const verdictText = afford?.verdict === "yes" ? "Yes, affordable" : afford?.verdict === "budget" ? "Fits balance, over budget" : "Not affordable yet";
   return (
-    <div className={`calc-result is-${kind}`}>
+    <div className={`calc-result is-${kind}${afford ? ` is-${afford.verdict}` : ""}`}>
       <div className="calc-headline">
         <strong>{kind === "afford" && afford ? money(afford.amount) : result.display || (result.value ? money(result.value) : "—")}</strong>
         <span>{result.expression}</span>

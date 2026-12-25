@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import sys
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -68,7 +69,11 @@ REST_FRAMEWORK = {
 }
 
 # --- Sarvam AI voice + language models (only provider used for voice/LLM) ---
-SARVAM_API_KEY = os.environ.get("SARVAM_API_KEY", "").strip()
+# `manage.py test` runs hermetically: a real key in .env must never turn unit tests into
+# live network calls. Tests that exercise Sarvam paths opt in with override_settings(SARVAM_API_KEY="test-key")
+# and mock the client.
+TESTING = "test" in sys.argv
+SARVAM_API_KEY = "" if TESTING else os.environ.get("SARVAM_API_KEY", "").strip()
 SARVAM_API_BASE = os.environ.get("SARVAM_API_BASE", "").strip()
 SARVAM_TTS_MODEL = os.environ.get("SARVAM_TTS_MODEL", "bulbul:v4-flash").strip()
 SARVAM_TTS_SPEAKER = os.environ.get("SARVAM_TTS_SPEAKER", "").strip()

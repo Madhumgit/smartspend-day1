@@ -1198,13 +1198,15 @@ button.chip:hover { border-color: var(--accent); color: var(--accent-text); tran
 
 .calc-result { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 13px 14px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-2); }
 .calc-result.is-error { border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
-.calc-result.is-affordability.is-yes { border-color: color-mix(in srgb, var(--green) 35%, transparent); }
-.calc-result.is-affordability.is-budget { border-color: color-mix(in srgb, var(--warning) 38%, transparent); }
-.calc-result.is-affordability.is-no { border-color: color-mix(in srgb, var(--danger) 38%, transparent); }
-.calc-headline { font-size: 1.22rem; font-weight: 850; letter-spacing: -0.025em; line-height: 1.2; color: var(--accent-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.calc-result.is-affordability.is-yes .calc-headline { color: var(--green-text); }
-.calc-result.is-affordability.is-budget .calc-headline { color: var(--warning-text); }
-.calc-result.is-affordability.is-no .calc-headline { color: var(--danger-text); }
+.calc-result.is-afford.is-yes { border-color: color-mix(in srgb, var(--green) 35%, transparent); background: color-mix(in srgb, var(--green) 5%, var(--surface-2)); }
+.calc-result.is-afford.is-budget { border-color: color-mix(in srgb, var(--warning) 38%, transparent); background: color-mix(in srgb, var(--warning) 5%, var(--surface-2)); }
+.calc-result.is-afford.is-no { border-color: color-mix(in srgb, var(--danger) 38%, transparent); background: color-mix(in srgb, var(--danger) 5%, var(--surface-2)); }
+.calc-headline { display: flex; flex-direction: column; gap: 2px; font-size: 1.22rem; font-weight: 850; letter-spacing: -0.025em; line-height: 1.2; color: var(--accent-text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.calc-headline strong { font-size: 1.22rem; font-weight: 850; line-height: 1.15; }
+.calc-headline span { color: var(--muted); font-size: 0.72rem; font-weight: 650; letter-spacing: 0; line-height: 1.45; }
+.calc-result.is-afford.is-yes .calc-headline strong { color: var(--green-text); }
+.calc-result.is-afford.is-budget .calc-headline strong { color: var(--warning-text); }
+.calc-result.is-afford.is-no .calc-headline strong { color: var(--danger-text); }
 .calc-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; }
 .calc-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--line); }
 .calc-facts > div:last-child { border-bottom: 0; }

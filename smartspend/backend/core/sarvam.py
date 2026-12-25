@@ -1,6 +1,5 @@
 """Sarvam AI integration: Saaras (speech -> text), Sarvam LLM (reply), Bulbul (text -> speech)."""
 import base64
-import os
 import re
 
 from django.conf import settings
@@ -53,7 +52,12 @@ class SarvamError(Exception):
 
 
 def api_key():
-    return (getattr(settings, "SARVAM_API_KEY", "") or os.environ.get("SARVAM_API_KEY", "")).strip()
+    """Read the key from Django settings only (loaded from SARVAM_API_KEY in the environment/.env).
+
+    Going through settings keeps override_settings(SARVAM_API_KEY="") authoritative for tests and
+    for deployments that blank the setting, instead of silently falling back to a process env var.
+    """
+    return (getattr(settings, "SARVAM_API_KEY", "") or "").strip()
 
 
 def voice_ready():

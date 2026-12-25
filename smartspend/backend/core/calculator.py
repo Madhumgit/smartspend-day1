@@ -644,8 +644,18 @@ def looks_like_calculator(text, has_state=False):
         return False
     if re.search(r"\b(?:emi|loan|afford)\b", low):
         return True
-    if re.search(r"\b(?:save|saving|savings|invest|spend|spending)\b", low) and re.search(r"\b(?:every|each|per)\s+(?:day|week|month|year)\b|\b(?:daily|weekly|monthly|yearly)\b", low):
-        return True
+    if re.search(r"\b(?:save|saving|savings|invest|spend|spending)\b", low) and re.search(
+        r"\b(?:every|each|per)\s+(?:day|week|month|year)\b|\b(?:daily|weekly|monthly|yearly)\b", low
+    ):
+        # Report questions phrased with a period word ("What is my monthly spending?") belong to
+        # analysis, not arithmetic. Projections mention an amount, a "what if" or no report cue.
+        report_cue = re.search(
+            r"\b(?:what(?:'s| is| was| are)|how much|show|total|summar\w*|budget|report|analy[sz]\w*|compare|breakdown|trend|average)\b",
+            low,
+        )
+        projection_cue = re.search(r"\b(?:what\s+if|if\s+(?:i|we)|suppose|imagine|would|could|will)\b", low)
+        if re.search(r"\d", low) or projection_cue or not report_cue:
+            return True
     if re.search(r"\b(?:from|out of)\s+(?:my|the)?\s*(?:current\s+|available\s+|total\s+)?(?:balance|savings|account)\b", low):
         return True
     if re.search(r"\b(?:what\s+is|what's|calculate|compute)\b", low) and re.search(r"\d", low) and re.search(r"[+\-*×÷]|\b(?:plus|minus|times|into|percent|of|off|multiplied|divided)\b", low):

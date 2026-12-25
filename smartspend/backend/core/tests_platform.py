@@ -14,6 +14,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from . import finance, rag
+from .agent.intents import rule_intent
 from .calculator import apply_calculator, looks_like_calculator
 from .models import (
     Category,
@@ -125,6 +126,13 @@ class CalculatorTests(SimpleTestCase):
         self.assertTrue(looks_like_calculator("can I afford 80000"))
         self.assertTrue(looks_like_calculator("Now add 500", has_state=True))
         self.assertFalse(looks_like_calculator("how much did I spend on food"))
+        # Period-word report questions are analysis, not arithmetic...
+        self.assertFalse(looks_like_calculator("What is my monthly spending?"))
+        self.assertFalse(looks_like_calculator("Show my monthly savings"))
+        # ...while projections (an amount, or a "what if" follow-up) stay in the calculator.
+        self.assertTrue(looks_like_calculator("Save 5000 every month"))
+        self.assertTrue(looks_like_calculator("What if I save this every month?", has_state=True))
+        self.assertEqual(rule_intent("What is my monthly spending?"), "analysis")
 
 
 # ====================================================================== finance engine
