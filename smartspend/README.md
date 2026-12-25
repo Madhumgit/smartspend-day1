@@ -29,7 +29,7 @@ Frontend — terminal 2, inside `frontend`:
     npm install
     npm run dev
 
-Open http://127.0.0.1:5173. The frontend calls the API at `http://127.0.0.1:8000/api`, which is allowed by CORS for `localhost:5173` and `127.0.0.1:5173`.
+Open http://127.0.0.1:5173. The frontend calls the API at `http://localhost:8000/api` by default (override at build/dev time with the `VITE_API_URL` environment variable in `frontend`); CORS is allowed for `localhost:5173` and `127.0.0.1:5173`, so you can open either host name.
 
 > If PowerShell blocks venv activation, run `venv\Scripts\python.exe manage.py ...` directly or use a Command Prompt.
 
