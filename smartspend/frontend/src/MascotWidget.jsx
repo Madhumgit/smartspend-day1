@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Kiko from "./Kiko.jsx";
+import TomCat from "./TomCat.jsx";
 import { LANGUAGES, useAssistant } from "./AssistantContext.jsx";
 import { CloseIcon, MicIcon, ReplayIcon, SendIcon, StopIcon } from "./icons.jsx";
 import { money, paymentLabel, prettyDate, todayISO } from "./format.js";
@@ -227,7 +227,7 @@ export default function MascotWidget() {
           <header className="mp-head">
             <div className="mp-identity">
               <span className="mp-avatar" aria-hidden="true">
-                <Kiko emotion={kikoMood} gesture="idle" crop />
+                <TomCat emotion={kikoMood} gesture="idle" className="tomcat-avatar" />
               </span>
               <div className="mp-identity-text">
                 <span className="eyebrow">Money Buddy</span>
@@ -275,7 +275,7 @@ export default function MascotWidget() {
                 </div>
               )}
               <div className="mp-character">
-                <Kiko
+                <TomCat
                   emotion={kikoMood}
                   gesture={activeGesture}
                   talking={speaking}
@@ -442,7 +442,7 @@ export default function MascotWidget() {
       >
         <span className="fab-ring" aria-hidden="true" />
         <span className="fab-mascot" aria-hidden="true">
-          <Kiko emotion={kikoMood} gesture="idle" talking={speaking} listening={recording} mouth={speaking ? mouth : 0} crop />
+          <TomCat emotion={kikoMood} gesture="idle" talking={speaking} listening={recording} mouth={speaking ? mouth : 0} className="tomcat-fab" />
         </span>
         {recording && (
           <span className="fab-badge is-rec" aria-hidden="true">

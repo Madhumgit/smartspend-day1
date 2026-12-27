@@ -2132,56 +2132,71 @@ button.chip:hover { border-color: var(--accent); color: var(--accent-text); tran
   .kiko-character .kiko-svg { animation: none !important; }
 }
 
-/* ---------- Kiko character animation ---------- */
-.kiko-character { display: inline-block; position: relative; line-height: 0; }
-.kiko-character .kiko-svg { width: 100%; height: 100%; display: block; overflow: visible; transform-box: fill-box; transform-origin: center bottom; animation: kiko-idle 3.6s ease-in-out infinite; }
-.kiko-character .kiko-eyes { transform-box: fill-box; transform-origin: center; animation: kiko-blink 4.6s infinite; }
-.kiko-character .kiko-hood { transform-box: fill-box; transform-origin: center top; transition: transform 0.25s; }
-.kiko-character .kiko-hair { transform-box: fill-box; transform-origin: 50% 10%; animation: kiko-hair-sway 3.4s ease-in-out infinite alternate; }
-.kiko-character .kiko-arms { transform-box: fill-box; transform-origin: center top; }
+/* ---------- TomCat character animation ---------- */
+.tomcat-character { display: inline-block; position: relative; line-height: 0; }
+.tomcat-character .tomcat-svg { width: 100%; height: 100%; display: block; overflow: visible; transform-box: fill-box; transform-origin: center bottom; animation: tom-idle 3.6s ease-in-out infinite; }
+.tomcat-character .tomcat-eyes { transform-box: fill-box; transform-origin: center; animation: tom-blink 4.6s infinite; }
+.tomcat-character .tomcat-ears { transform-box: fill-box; transform-origin: top; transition: transform 0.25s; }
+.tomcat-character .tomcat-tail { transform-box: fill-box; transform-origin: 100% 0%; animation: tom-tail-sway 3.4s ease-in-out infinite alternate; }
+.tomcat-character .tomcat-arms { transform-box: fill-box; transform-origin: top; }
 
-.kiko-character.is-talking .kiko-mouth { display: none; }
-.kiko-character.is-talking .kiko-mouth-shocked { display: none; }
-.kiko-character.is-talking .kiko-mouth-worried { display: none; }
-.kiko-character.is-talking .kiko-head { animation: kiko-talk-bob 0.5s ease-in-out infinite alternate; }
+.tomcat-character.is-talking .tomcat-mouth { display: none; }
+.tomcat-character.is-talking .tomcat-mouth-shocked { display: none; }
+.tomcat-character.is-talking .tomcat-mouth-worried { display: none; }
+.tomcat-character.is-talking .tomcat-face { animation: tom-talk-bob 0.5s ease-in-out infinite alternate; }
 
-.kiko-character.is-listening .kiko-svg { animation: kiko-listen 1.3s ease-in-out infinite alternate; }
-.kiko-character.is-listening .kiko-eyes { animation: none; transform: scaleY(1.14) scaleX(1.04); }
+.tomcat-character.is-listening .tomcat-svg { animation: tom-listen 1.3s ease-in-out infinite alternate; }
+.tomcat-character.is-listening .tomcat-eyes { animation: none; transform: scaleY(1.14) scaleX(1.04); }
 
 /* Emotions */
-.kiko-character.emo-happy .kiko-mouth { d: path("M82 106q10 12 20 0"); }
-.kiko-character.emo-happy .kiko-mouth-shocked { opacity: 0; }
-.kiko-character.emo-happy .kiko-mouth-worried { opacity: 0; }
+.tomcat-character.emo-happy .tomcat-mouth { opacity: 0; }
+.tomcat-character.emo-happy .tomcat-mouth-happy { opacity: 1; }
+.tomcat-character.emo-happy .tomcat-mouth-shocked { opacity: 0; }
+.tomcat-character.emo-happy .tomcat-mouth-worried { opacity: 0; }
 
-.kiko-character.emo-worried .kiko-mouth { opacity: 0; }
-.kiko-character.emo-worried .kiko-mouth-worried { opacity: 1; }
-.kiko-character.emo-worried .kiko-hood { transform: rotate(-3deg) translateY(-1px); }
-.kiko-character.emo-worried .kiko-head { transform: rotate(2deg) translateY(2px); }
+.tomcat-character.emo-worried .tomcat-mouth { opacity: 0; }
+.tomcat-character.emo-worried .tomcat-mouth-worried { opacity: 1; }
+.tomcat-character.emo-worried .tomcat-ears { transform: rotate(-6deg) translateY(-2px); }
+.tomcat-character.emo-worried .tomcat-face { transform: rotate(2deg) translateY(2px); }
 
-.kiko-character.emo-shocked .kiko-mouth { opacity: 0; }
-.kiko-character.emo-shocked .kiko-mouth-shocked { opacity: 1; }
+.tomcat-character.emo-shocked .tomcat-mouth { opacity: 0; }
+.tomcat-character.emo-shocked .tomcat-mouth-shocked { opacity: 1; }
 
-.kiko-character.emo-think .kiko-mouth { opacity: 0; }
-.kiko-character.emo-think .kiko-hood { transform: translateY(-2px); }
+.tomcat-character.emo-think .tomcat-mouth { opacity: 0; }
+.tomcat-character.emo-think .tomcat-ears { transform: translateY(-3px); }
 
 /* Gestures */
-.kiko-character.gest-wave .kiko-arms { animation: kiko-wave 0.48s ease-in-out infinite alternate; }
-.kiko-character.gest-point .kiko-arms { animation: kiko-point 0.7s ease-in-out 2; }
-.kiko-character.gest-nod .kiko-head { animation: kiko-nod 0.55s ease-in-out 2; }
-.kiko-character.gest-jump .kiko-svg { animation: kiko-bounce 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) 2; }
+.tomcat-character.gest-wave .tomcat-arms { animation: tom-wave 0.48s ease-in-out infinite alternate; }
+.tomcat-character.gest-point .tomcat-arms { animation: tom-point 0.7s ease-in-out 2; }
+.tomcat-character.gest-nod .tomcat-face { animation: tom-nod 0.55s ease-in-out 2; }
+.tomcat-character.gest-jump .tomcat-svg { animation: tom-bounce 0.46s cubic-bezier(0.3, 0.7, 0.4, 1) 2; }
 
-@keyframes kiko-idle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-0.5deg); } }
-@keyframes kiko-blink { 0%, 41%, 45%, 100% { transform: scaleY(1); } 43% { transform: scaleY(0.08); } }
-@keyframes kiko-hair-sway { from { transform: rotate(-1.4deg); } to { transform: rotate(1.6deg); } }
-@keyframes kiko-talk-bob { from { transform: translateY(0); } to { transform: translateY(2px); } }
-@keyframes kiko-listen { from { transform: translateY(0) rotate(-1.4deg); } to { transform: translateY(-2px) rotate(1.4deg); } }
-@keyframes kiko-wave { from { transform: rotate(-90deg); } to { transform: rotate(-130deg); } }
-@keyframes kiko-point { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-70deg); } }
-@keyframes kiko-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px) scaleY(0.97); } }
-@keyframes kiko-bounce { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-11px) scale(1.03); } 70% { transform: translateY(-3px) scale(0.99); } }
+@keyframes tom-idle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-0.5deg); } }
+@keyframes tom-blink { 0%, 41%, 45%, 100% { transform: scaleY(1); } 43% { transform: scaleY(0.08); } }
+@keyframes tom-tail-sway { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes tom-talk-bob { from { transform: translateY(0); } to { transform: translateY(2px); } }
+@keyframes tom-listen { from { transform: translateY(0) rotate(-1.4deg); } to { transform: translateY(-2px) rotate(1.4deg); } }
+@keyframes tom-wave { from { transform: rotate(-90deg); } to { transform: rotate(-130deg); } }
+@keyframes tom-point { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-70deg); } }
+@keyframes tom-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px) scaleY(0.97); } }
+@keyframes tom-bounce { 0%, 100% { transform: translateY(0) scale(1); } 40% { transform: translateY(-11px) scale(1.03); } 70% { transform: translateY(-3px) scale(0.99); } }
 
-/* Mascot panel: swap Kiko into avatar and stage */
-.mp-avatar .kiko-character { width: 44px; height: 44px; display: block; margin-top: 6px; }
-.mp-character .kiko-character { display: block; width: 100%; height: 100%; }
-.mp-character .kiko-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Mascot panel: swap TomCat into avatar and stage */
+.mp-avatar .tomcat-character { width: 44px; height: 44px; display: block; margin-top: 6px; }
+.mp-character .tomcat-character { display: block; width: 100%; height: 100%; }
+.mp-character .tomcat-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .buddy-character .anime-character { animation: none !important; }
+  .buddy-character.mood-sad .anime-tear, .buddy-character.mood-error .anime-tear { opacity: 1; animation: none; }
+  .buddy-character.mood-excited .anime-sparkles, .buddy-character.mood-celebration .anime-sparkles { opacity: 1; }
+  .tomcat-character .tomcat-svg { animation: none !important; }
+  .tomcat-character .tomcat-tail { animation: none !important; }
+}
 
