@@ -19,6 +19,7 @@ export default function TomCat({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (name) => `${name}-${uid}`;
+  const url = (reference) => `url(#${reference})`;
 
   // Mouth shapes driven by loudness (0-4)
   const mouthPath =
