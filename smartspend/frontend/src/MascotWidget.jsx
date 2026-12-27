@@ -227,7 +227,7 @@ export default function MascotWidget() {
           <header className="mp-head">
             <div className="mp-identity">
               <span className="mp-avatar" aria-hidden="true">
-                <TomCat emotion={kikoMood} gesture="idle" className="tomcat-avatar" />
+                <TomCat emotion={kikoMood} gesture="idle" talking={speaking} listening={recording} mouth={speaking ? mouth : 0} className="tomcat-avatar" />
               </span>
               <div className="mp-identity-text">
                 <span className="eyebrow">Money Buddy</span>

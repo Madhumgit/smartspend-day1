@@ -241,16 +241,28 @@ export function AssistantProvider({ children }) {
     }
   };
 
-  const playAudio = (dataUri) => {
+  const playAudio = async (dataUri) => {
     if (!dataUri) return;
     stopAudio();
     const el = ensureAudio();
-    el.src = dataUri;
+    // Play via a blob URL: a MediaElementSource fed by a data: URI can give a
+    // silent analyser in Chrome, which would freeze the mouth. Blob playback
+    // guarantees the loudness (lip-sync) signal is real.
+    let objectUrl = null;
+    try {
+      const blob = await (await fetch(dataUri)).blob();
+      objectUrl = URL.createObjectURL(blob);
+      el.src = objectUrl;
+    } catch {
+      el.src = dataUri;
+    }
     el.onended = () => {
       stopLip();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
     el.onerror = () => {
       stopLip();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       setNotice("Audio could not be played here. Read the caption or tap Repeat.");
     };
     speakingRef.current = true;

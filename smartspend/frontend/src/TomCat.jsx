@@ -1,10 +1,15 @@
 import { useId } from "react";
 
 /**
- * TomCat — Tom/Jerry-style 2D cat mascot for SmartSpend.
- * Grey cat, big pointed ears, white muzzle, long tail, expressive face.
- * States: idle | listen | think | talk | happy | worried | shocked
- * Mouth opening driven by the `mouth` prop (0-4) from audio loudness.
+ * TomCat — simple flat 2D cat voice assistant for SmartSpend.
+ *
+ * Clean flat shapes: blue-grey body, white muzzle/belly/paws, big ears
+ * (pink inside), yellow eyes, crossed arms, curled tail with white tip.
+ *
+ * Mouth: simple closed smile normally. While speaking, a big simple open
+ * mouth (white outside, red inside, pink tongue) opens under the nose and
+ * scales with voice loudness (`mouth` 0-4 from AssistantContext).
+ * Hands/legs shake when worried/shocked and tap while talking (CSS).
  *
  * emotion: happy | excited | worried | shocked | think | listen | idle
  * gesture: wave | point | nod | jump | shrug | idle
@@ -19,19 +24,6 @@ export default function TomCat({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (name) => `${name}-${uid}`;
-  const url = (reference) => `url(#${reference})`;
-
-  // Mouth shapes driven by loudness (0-4)
-  const mouthPath =
-    mouth === 0
-      ? "M86 116q6 3 12 0" // closed
-      : mouth === 1
-      ? "M84 114q7 5 14 0t7 5" // slightly open
-      : mouth === 2
-      ? "M82 112q9 7 18 0t9 7" // open
-      : mouth === 3
-      ? "M80 110q11 9 22 0t11 9" // wide
-      : "M78 108q13 11 26 0t13 11"; // fully open
 
   const classes = [
     "tomcat-character",
@@ -45,153 +37,147 @@ export default function TomCat({
 
   return (
     <span className={classes} aria-hidden="true">
-      <svg className="tomcat-svg" viewBox="0 0 180 220" focusable="false">
+      <svg className="tomcat-svg" viewBox="0 0 200 240" focusable="false">
         <defs>
-          <linearGradient id={id("fur")} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#b0b7c3" />
-            <stop offset=".5" stopColor="#8a93a0" />
-            <stop offset="1" stopColor="#6e7580" />
-          </linearGradient>
-          <linearGradient id={id("furLight")} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#d8dde4" />
-            <stop offset="1" stopColor="#b0b7c3" />
-          </linearGradient>
-          <radialGradient id={id("skin")} cx=".3" cy=".25">
-            <stop offset="0" stopColor="#fdf2e9" />
-            <stop offset="1" stopColor="#e8cfa6" />
-          </radialGradient>
-          <linearGradient id={id("innerEar")} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#f4a7b9" />
-            <stop offset="1" stopColor="#c95d75" />
-          </linearGradient>
-          <linearGradient id={id("nose")} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#e57373" />
-            <stop offset="1" stopColor="#b71c1c" />
-          </linearGradient>
           <filter id={id("shadow")} x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="5" />
+            <feGaussianBlur stdDeviation="4" />
           </filter>
         </defs>
 
-        {/* Shadow */}
-        <ellipse cx="90" cy="202" rx="52" ry="14" fill="#000" opacity=".18" filter={url(id("shadow"))} />
+        {/* Ground shadow */}
+        <ellipse cx="102" cy="233" rx="44" ry="7" fill="#000" opacity=".16" filter={`url(#${id("shadow")})`} />
 
-        {/* Tail (long, curling) */}
-        <path
-          className="tomcat-tail"
-          d="M130 150q20 -10 30 5t10 25q0 12 -10 18t-24 6q-14 -2 -22 -12t-6 -22z"
-          fill="none"
-          stroke={url(id("fur"))}
-          strokeWidth="7"
-          strokeLinecap="round"
-        />
-        <path
-          d="M150 142q12 -6 18 3t3 15q0 7 -6 10t-14 2q-8 -1 -13 -7t-1 -14z"
-          fill="none"
-          stroke={url(id("furLight"))}
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity=".7"
-        />
-
-        {/* Legs */}
-        <g className="tomcat-legs">
-          <path d="M72 168h14l-2 22q-1 6 -8 6h-6q-5 -1 -2 -14z" fill="#7d848f" stroke="#5a606a" strokeWidth="2" />
-          <path d="M94 168h14l2 22q1 6 8 6h6q5 -1 2 -14z" fill="#7d848f" stroke="#5a606a" strokeWidth="2" />
-          <path d="M70 188q8 -4 16 0l2 8q-1 4 -7 4t-8 -2z" fill="#fdf2e9" stroke="#e8cfa6" strokeWidth="1.5" />
-          <path d="M100 188q-8 -4 -16 0l-2 8q1 4 7 4t8 -2z" fill="#fdf2e9" stroke="#e8cfa6" strokeWidth="1.5" />
+        {/* Tail: simple curl to the left, white tip */}
+        <g className="tomcat-tail">
+          <path d="M90 198q-36 8 -54 -8q-10 -10 -6 -22" fill="none" stroke="#26394f" strokeWidth="13" strokeLinecap="round" />
+          <path d="M90 198q-36 8 -54 -8q-10 -10 -6 -22" fill="none" stroke="#5b7d9f" strokeWidth="9" strokeLinecap="round" />
+          <path d="M38 178q5 4 4 10" fill="none" stroke="#ffffff" strokeWidth="9" strokeLinecap="round" />
         </g>
 
-        {/* Arms */}
-        <g className="tomcat-arms">
-          <path d="M56 126q-10 3 -14 20l-5 12q-2 6 4 10 4 2 7 -3l8 -12z" fill="#b0b7c3" stroke="#8a93a0" strokeWidth="2" />
-          <path d="M26 156q-5 -1 -7 3-1 4 2 6 3 2 5 0l3 -5z" fill="#fdf2e9" stroke="#e8cfa6" strokeWidth="1.5" />
-          <path d="M124 126q10 3 14 20l5 12q2 6 -4 10-4 2-7 -3l-8 -12z" fill="#b0b7c3" stroke="#8a93a0" strokeWidth="2" />
-          <path d="M154 156q5 -1 7 3 1 4 -2 6-3 2-5 0l-3 -5z" fill="#fdf2e9" stroke="#e8cfa6" strokeWidth="1.5" />
+        {/* Legs: simple tapered shapes, white pointed feet */}
+        <g className="tomcat-leg tomcat-leg-l">
+          <path d="M90 188h14l-3 38q-1 6 -7 6t-7 -6z" fill="#5b7d9f" stroke="#26394f" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M86 224q8 -4 15 -1l3 9q-8 3 -14 0q-5 -3 -4 -8z" fill="#ffffff" stroke="#26394f" strokeWidth="2" />
+        </g>
+        <g className="tomcat-leg tomcat-leg-r">
+          <path d="M110 188h14l2 38q1 6 -6 6t-7 -6z" fill="#5b7d9f" stroke="#26394f" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d="M110 224q8 -4 15 -1l3 9q-8 3 -14 0q-5 -3 -4 -8z" fill="#ffffff" stroke="#26394f" strokeWidth="2" />
         </g>
 
-        {/* Body */}
+        {/* Body: simple tall rounded shape */}
         <path
-          d="M64 122q22 -10 48 0l10 52q-12 6 -38 2 -16 4 -30 -4z"
-          fill={url(id("fur"))}
-          stroke="#7d848f"
-          strokeWidth="2"
+          d="M82 118q24 -10 48 0q10 34 6 74q-18 10 -48 4q-20 -5 -22 -30q-2 -22 16 -48z"
+          fill="#5b7d9f"
+          stroke="#26394f"
+          strokeWidth="2.6"
+          strokeLinejoin="round"
         />
-        {/* Belly (white) */}
-        <path
-          d="m76 124 12 18 12-18 8 6-6 32H78l-6-32z"
-          fill="#fdf2e9"
-          stroke="#e8cfa6"
-          strokeWidth="1.5"
-        />
-        {/* Chest patch */}
-        <path d="M82 128q4 0 8 4t4 8q0 4 -4 8t-8 4t-8 -4t-4 -8q0 -4 4 -8t8 -4z" fill="#fdf2e9" opacity=".9" />
+        {/* Belly: plain light oval */}
+        <ellipse cx="107" cy="168" rx="23" ry="40" fill="#d9dee6" stroke="#26394f" strokeWidth="2" />
 
-        {/* Neck ruffle */}
-        <path d="M70 120q4 -4 12 0t12 0l2 6q-14 4 -28 0z" fill="#fdf2e9" stroke="#e8cfa6" strokeWidth="1" />
-
-        {/* Head base */}
-        <path d="M66 92q0 -26 40 -26 40 0 40 26l-4 34q-2 12 -20 14 -18 2 -38 -2z" fill={url(id("fur"))} stroke="#7d848f" strokeWidth="2" />
-
-        {/* Ears */}
-        <g className="tomcat-ears">
-          <path d="M52 90q-10 -24 -6 -40 4 16 12 26 8 10 16 8z" fill={url(id("fur"))} stroke="#6e7580" strokeWidth="2" />
-          <path d="M56 86q-4 -12 -2 -22 2 8 6 14 4 6 8 6z" fill={url(id("innerEar"))} />
-          <path d="M128 90q10 -24 6 -40 -4 16 -12 26 -8 10 -16 8z" fill={url(id("fur"))} stroke="#6e7580" strokeWidth="2" />
-          <path d="M124 86q4 -12 2 -22 -2 8 -6 14 -4 6 -8 6z" fill={url(id("innerEar"))} />
+        {/* Crossed arms: two simple thick bars */}
+        <g className="tomcat-arm tomcat-arm-l">
+          <path d="M84 134q-14 6 -18 20" fill="none" stroke="#26394f" strokeWidth="16" strokeLinecap="round" />
+          <path d="M84 134q-14 6 -18 20" fill="none" stroke="#5b7d9f" strokeWidth="12" strokeLinecap="round" />
+          <path d="M70 152q26 2 58 -8" fill="none" stroke="#26394f" strokeWidth="16" strokeLinecap="round" />
+          <path d="M70 152q26 2 58 -8" fill="none" stroke="#5b7d9f" strokeWidth="12" strokeLinecap="round" />
+          <ellipse cx="130" cy="144" rx="9" ry="6" fill="#ffffff" stroke="#26394f" strokeWidth="2" transform="rotate(-14 130 144)" />
+        </g>
+        <g className="tomcat-arm tomcat-arm-r">
+          <path d="M128 134q14 6 18 20" fill="none" stroke="#26394f" strokeWidth="16" strokeLinecap="round" />
+          <path d="M128 134q14 6 18 20" fill="none" stroke="#5b7d9f" strokeWidth="12" strokeLinecap="round" />
+          <path d="M142 158q-26 2 -56 -6" fill="none" stroke="#26394f" strokeWidth="16" strokeLinecap="round" />
+          <path d="M142 158q-26 2 -56 -6" fill="none" stroke="#5b7d9f" strokeWidth="12" strokeLinecap="round" />
+          <ellipse cx="84" cy="152" rx="9" ry="6" fill="#ffffff" stroke="#26394f" strokeWidth="2" transform="rotate(12 84 152)" />
         </g>
 
-        {/* Face */}
-        <path d="M70 98h40v20q-10 10 -40 0z" fill={url(id("skin"))} />
-
-        <g className="tomcat-face">
-          {/* Eyebrows */}
-          <path className="tomcat-brow" d="M68 78q8 -5 16 0" fill="none" stroke="#3d444d" strokeWidth="3" strokeLinecap="round" />
-          <path className="tomcat-brow" d="M96 78q8 -5 16 0" fill="none" stroke="#3d444d" strokeWidth="3" strokeLinecap="round" />
-
-          {/* Eyes */}
-          <ellipse cx="74" cy="86" rx="6" ry="10" fill="#2d343a" />
-          <ellipse cx="106" cy="86" rx="6" ry="10" fill="#2d343a" />
-          <circle cx="72" cy="82" r="2.2" fill="#fff" />
-          <circle cx="104" cy="82" r="2.2" fill="#fff" />
-          <circle cx="78" cy="90" r="1.4" fill="#b0b7c3" />
-          <circle cx="102" cy="90" r="1.4" fill="#b0b7c3" />
-
-          {/* Nose */}
-          <path className="tomcat-nose" d="M86 98q2 -2 4 0t2 2q0 2 -2 2t-4 -2t-2 -2z" fill={url(id("nose"))} />
-
-          {/* Whiskers */}
-          <g className="tomcat-whiskers">
-            <path d="M82 102q-12 0 -24 -2" fill="none" stroke="#4a5058" strokeWidth="1.2" opacity=".7" />
-            <path d="M82 106q-10 2 -22 4" fill="none" stroke="#4a5058" strokeWidth="1.2" opacity=".7" />
-            <path d="M82 110q-8 4 -20 6" fill="none" stroke="#4a5058" strokeWidth="1.2" opacity=".7" />
-            <path d="M98 102q12 0 24 -2" fill="none" stroke="#4a5058" strokeWidth="1.2" opacity=".7" />
-            <path d="M98 106q10 2 22 4" fill="none" stroke="#4a5058" strokeWidth="1.2" opacity=".7" />
-            <path d="M98 110q8 4 20 6" fill="none" stroke="#4a5058" strokeWidth="1.2" opacity=".7" />
+        {/* Head */}
+        <g className="tomcat-head">
+          {/* Ears: big, simple, pink inside */}
+          <g className="tomcat-ears">
+            <path d="M64 58q-12 -26 -6 -38q12 8 20 22q6 11 2 18z" fill="#5b7d9f" stroke="#26394f" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d="M66 52q-6 -14 -4 -22q6 6 10 13q3 6 -1 10z" fill="#ef8fb5" />
+            <path d="M126 52q0 -22 10 -30q6 12 4 26q-2 10 -10 11z" fill="#5b7d9f" stroke="#26394f" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d="M128 46q1 -12 5 -18q4 8 3 15q-1 7 -6 8z" fill="#ef8fb5" />
           </g>
 
-          {/* Mouth (talking driven) */}
-          <path className="tomcat-mouth" d={mouthPath} fill="none" stroke="#4a372b" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Head base: simple round shape */}
+          <path
+            d="M62 72q4 -34 42 -36q38 2 42 34q3 26 -12 42q-14 12 -32 10q-20 -2 -30 -18q-10 -14 -10 -32z"
+            fill="#5b7d9f"
+            stroke="#26394f"
+            strokeWidth="2.6"
+            strokeLinejoin="round"
+          />
+          {/* Hair tuft: 2 simple spikes */}
+          <path d="M94 38q0 -8 6 -11M104 37q3 -7 9 -8" fill="none" stroke="#26394f" strokeWidth="2.4" strokeLinecap="round" />
 
-          {/* Open mouth when talking */}
-          <path className="tomcat-mouth-open" d="M84 108q10 10 20 0t10 10q0 8 -10 8t-20 -8z" fill="#4a372b" opacity="0" />
+          {/* White muzzle: one simple rounded shape */}
+          <path
+            d="M84 88q18 -8 40 -2q14 4 16 14q2 12 -10 18q-16 6 -32 0q-14 -6 -16 -16q0 -10 2 -14z"
+            fill="#ffffff"
+            stroke="#26394f"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
 
-          {/* Shocked mouth (small open oval) */}
-          <ellipse className="tomcat-mouth-shocked" cx="90" cy="108" rx="5" ry="4" fill="#4a372b" opacity="0" />
+          <g className="tomcat-face">
+            {/* Brows */}
+            <path className="tomcat-brow" d="M76 54q9 -5 18 -1" fill="none" stroke="#22364c" strokeWidth="3" strokeLinecap="round" />
+            <path className="tomcat-brow" d="M108 52q9 -3 17 1" fill="none" stroke="#22364c" strokeWidth="3" strokeLinecap="round" />
 
-          {/* Worried mouth (small wavy line) */}
-          <path className="tomcat-mouth-worried" d="M84 112q4 -2 8 0t4 -2" fill="none" stroke="#4a372b" strokeWidth="2" strokeLinecap="round" opacity="0" />
+            {/* Yellow eyes: simple ovals, pupils glancing right */}
+            <g className="tomcat-eyes">
+              <ellipse cx="88" cy="66" rx="7" ry="11" fill="#f7e13c" stroke="#22364c" strokeWidth="1.8" />
+              <ellipse cx="116" cy="64" rx="7" ry="11" fill="#f7e13c" stroke="#22364c" strokeWidth="1.8" />
+              <circle cx="91" cy="69" r="3.4" fill="#14181d" />
+              <circle cx="119" cy="67" r="3.4" fill="#14181d" />
+              <circle cx="92.5" cy="67" r="1.2" fill="#fff" />
+              <circle cx="120.5" cy="65" r="1.2" fill="#fff" />
+            </g>
 
-          {/* Happy smile (extra) */}
-          <path className="tomcat-mouth-happy" d="M82 114q8 8 16 0" fill="none" stroke="#4a372b" strokeWidth="2" strokeLinecap="round" opacity="0" />
+            {/* Nose: simple black shape */}
+            <path d="M120 90q5 -3 10 0q2 5 -3 7q-6 1 -8 -3q-1 -3 1 -4z" fill="#14181d" />
+
+            {/* Whiskers: 2 per side, simple */}
+            <g className="tomcat-whiskers">
+              <path d="M116 100q14 -3 26 -7" fill="none" stroke="#22364c" strokeWidth="1.4" opacity=".7" />
+              <path d="M118 108q12 0 24 3" fill="none" stroke="#22364c" strokeWidth="1.4" opacity=".7" />
+              <path d="M92 104q-12 -1 -24 -5" fill="none" stroke="#22364c" strokeWidth="1.4" opacity=".7" />
+              <path d="M92 110q-10 2 -20 5" fill="none" stroke="#22364c" strokeWidth="1.4" opacity=".7" />
+            </g>
+
+            {/* Closed mouth: simple smile */}
+            <path className="tomcat-mouth" d="M104 108q10 7 22 3" fill="none" stroke="#8e1f3a" strokeWidth="2.6" strokeLinecap="round" />
+
+            {/* Speaking mouth: ONE simple open shape under the nose.
+                White outside, red inside, pink tongue.
+                CSS shows it while talking and scales it by mouth-1..4. */}
+            <g className="tomcat-mouth-open">
+              <path
+                d="M102 102q14 -5 28 0q4 12 -4 20q-11 7 -22 2q-9 -4 -9 -14q1 -6 7 -8z"
+                fill="#ffffff"
+                stroke="#8e1f3a"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M107 109q9 -3 18 0q1 8 -6 12q-8 3 -13 -2q-4 -5 -2 -9q1 -1 3 -1z"
+                fill="#c1273f"
+              />
+              <ellipse cx="116" cy="118" rx="6" ry="3.5" fill="#ef7d92" />
+            </g>
+
+            {/* Shocked mouth: simple red oval */}
+            <ellipse className="tomcat-mouth-shocked" cx="115" cy="110" rx="6" ry="5" fill="#c1273f" stroke="#8e1f3a" strokeWidth="1.6" />
+
+            {/* Worried mouth: simple wavy line */}
+            <path className="tomcat-mouth-worried" d="M104 112q5 -3 10 0t10 0" fill="none" stroke="#8e1f3a" strokeWidth="2.2" strokeLinecap="round" />
+
+            {/* Happy smile */}
+            <path className="tomcat-mouth-happy" d="M102 106q12 11 26 5" fill="none" stroke="#8e1f3a" strokeWidth="2.4" strokeLinecap="round" />
+          </g>
         </g>
-
-        {/* Cheeks */}
-        <circle cx="72" cy="98" r="3" fill="#f4a7b9" opacity="0.5" />
-        <circle cx="108" cy="98" r="3" fill="#f4a7b9" opacity="0.5" />
-
-        {/* Head highlight */}
-        <path d="M74 96q2 -6 10 -4t10 4" fill="none" stroke="#d8dde4" strokeWidth="2" strokeLinecap="round" opacity=".6" />
       </svg>
     </span>
   );
