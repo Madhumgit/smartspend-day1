@@ -39,6 +39,7 @@ export default function TomCat({
     `gest-${gesture}`,
     talking ? "is-talking" : "",
     listening ? "is-listening" : "",
+    mouth ? `mouth-${mouth}` : "",
     className,
   ].filter(Boolean).join(" ");
 
@@ -171,6 +172,9 @@ export default function TomCat({
 
           {/* Mouth (talking driven) */}
           <path className="tomcat-mouth" d={mouthPath} fill="none" stroke="#4a372b" strokeWidth="2.2" strokeLinecap="round" />
+
+          {/* Open mouth when talking */}
+          <path className="tomcat-mouth-open" d="M84 108q10 10 20 0t10 10q0 8 -10 8t-20 -8z" fill="#4a372b" opacity="0" />
 
           {/* Shocked mouth (small open oval) */}
           <ellipse className="tomcat-mouth-shocked" cx="90" cy="108" rx="5" ry="4" fill="#4a372b" opacity="0" />

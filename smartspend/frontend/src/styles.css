@@ -2140,9 +2140,19 @@ button.chip:hover { border-color: var(--accent); color: var(--accent-text); tran
 .tomcat-character .tomcat-tail { transform-box: fill-box; transform-origin: 100% 0%; animation: tom-tail-sway 3.4s ease-in-out infinite alternate; }
 .tomcat-character .tomcat-arms { transform-box: fill-box; transform-origin: top; }
 
+.tomcat-mouth-open { display: none; }
 .tomcat-character.is-talking .tomcat-mouth { display: none; }
-.tomcat-character.is-talking .tomcat-mouth-shocked { display: none; }
-.tomcat-character.is-talking .tomcat-mouth-worried { display: none; }
+.tomcat-character.is-talking .tomcat-mouth-open { display: block; animation: tom-talking 0.26s ease-in-out infinite alternate; transform-origin: center bottom; }
+.tomcat-character.is-talking.mouth-1 .tomcat-mouth-open { transform: scaleY(0.45); animation: none; }
+.tomcat-character.is-talking.mouth-2 .tomcat-mouth-open { transform: scaleY(0.7); animation: none; }
+.tomcat-character.is-talking.mouth-3 .tomcat-mouth-open { transform: scaleY(0.95); animation: none; }
+.tomcat-character.is-talking.mouth-4 .tomcat-mouth-open { transform: scaleY(1.2); animation: none; }
+.tomcat-character.is-talking .tomcat-face { animation: tom-talk-bob 0.5s ease-in-out infinite alternate; }
+.tomcat-character.is-talking .tomcat-mouth-open { display: block; animation: tom-talking 0.26s ease-in-out infinite alternate; transform-origin: center bottom; }
+.tomcat-character.is-talking.mouth-1 .tomcat-mouth-open { transform: scaleY(0.45); animation: none; }
+.tomcat-character.is-talking.mouth-2 .tomcat-mouth-open { transform: scaleY(0.7); animation: none; }
+.tomcat-character.is-talking.mouth-3 .tomcat-mouth-open { transform: scaleY(0.95); animation: none; }
+.tomcat-character.is-talking.mouth-4 .tomcat-mouth-open { transform: scaleY(1.2); animation: none; }
 .tomcat-character.is-talking .tomcat-face { animation: tom-talk-bob 0.5s ease-in-out infinite alternate; }
 
 .tomcat-character.is-listening .tomcat-svg { animation: tom-listen 1.3s ease-in-out infinite alternate; }
@@ -2174,6 +2184,7 @@ button.chip:hover { border-color: var(--accent); color: var(--accent-text); tran
 @keyframes tom-idle { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-0.5deg); } }
 @keyframes tom-blink { 0%, 41%, 45%, 100% { transform: scaleY(1); } 43% { transform: scaleY(0.08); } }
 @keyframes tom-tail-sway { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+@keyframes tom-talking { from { transform: scaleY(0.55); } to { transform: scaleY(1.12); } }
 @keyframes tom-talk-bob { from { transform: translateY(0); } to { transform: translateY(2px); } }
 @keyframes tom-listen { from { transform: translateY(0) rotate(-1.4deg); } to { transform: translateY(-2px) rotate(1.4deg); } }
 @keyframes tom-wave { from { transform: rotate(-90deg); } to { transform: rotate(-130deg); } }
