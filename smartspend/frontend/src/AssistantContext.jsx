@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { askAssistant, askAssistantVoice, getCategories, getVoiceStatus, saveEntry } from "./entries";
+import { useLocation, useNavigate } from "react-router-dom";
+import { askAssistant, askAssistantVoice, getCategories, getVoiceStatus, saveEntry, undoEntry } from "./entries";
 import useVoiceRecorder from "./useVoiceRecorder.js";
 import MascotWidget from "./MascotWidget.jsx";
 import { getCurrency, money, monthTitle, prettyDate, todayISO } from "./format.js";
@@ -66,6 +66,7 @@ export function useAssistant() {
 
 export function AssistantProvider({ children }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const pageKey = pageKeyFromPath(location.pathname);
   const sessionKey = useRef(makeSessionKey()).current;
 
@@ -94,6 +95,9 @@ export function AssistantProvider({ children }) {
   const [input, setInput] = useState("");
   const [language, setLanguageState] = useState(() => readStored("smartspend_lang", "auto"));
   const [monthContext, setMonthContextState] = useState(null);
+  const [navigateTo, setNavigateTo] = useState(null);   // { page, period } from voice nav
+  const [undoId, setUndoId] = useState(null);            // transaction id to undo
+  const [pendingQuestion, setPendingQuestion] = useState(null); // clarifying question to ask
 
   // ---- refs -----------------------------------------------------------------
   const reqRef = useRef(0);
@@ -110,6 +114,9 @@ export function AssistantProvider({ children }) {
   const languageRef = useRef(language);
   const pageRef = useRef(pageKey);
   const categoriesRef = useRef(categories);
+  const navigateRef = useRef(null);
+  const undoRef = useRef(null);
+  const questionRef = useRef(null);
   const recorderRef = useRef(null);
   const recordingRef = useRef(false);
   const micPendingRef = useRef(false);
@@ -120,6 +127,9 @@ export function AssistantProvider({ children }) {
   languageRef.current = language;
   pageRef.current = pageKey;
   categoriesRef.current = categories;
+  navigateRef.current = navigateTo;
+  undoRef.current = undoId;
+  questionRef.current = pendingQuestion;
 
   const setLanguage = useCallback((code) => {
     setLanguageState(code);
@@ -340,11 +350,39 @@ export function AssistantProvider({ children }) {
     setGeneratedBy(res.generated_by || null);
     setVoice((v) => ({ ...v, ready: Boolean(res.voice_ready) }));
     setMouth(0);
+
+    // Voice navigation: React changes page without a click.
+    if (res.navigate) {
+      setNavigateTo(res.navigate);
+      setNotice(`Opening ${res.navigate.page}.`);
+    }
+
+    // Undo: remember the last auto-saved transaction id.
+    if (res.undo_id) {
+      setUndoId(res.undo_id);
+    } else if (res.action !== "saved") {
+      setUndoId(null);
+    }
+
+    // Clarifying question from the backend.
+    if (res.question) {
+      setPendingQuestion(res.question);
+    } else if (res.action !== "ask") {
+      setPendingQuestion(null);
+    }
+
+    // Auto-saved entries: refresh categories so envelopes update.
+    if ((res.entries || []).length) {
+      reloadCategories();
+      window.dispatchEvent(new CustomEvent("smartspend:refresh"));
+    }
+
     const entry = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       heard: heard || "",
       speech,
       intent: res.intent || "",
+      action: res.action || "",
       time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
     setHistory((h) => [entry, ...h].slice(0, 8));
@@ -606,6 +644,20 @@ export function AssistantProvider({ children }) {
     }
   };
 
+  const undoLastEntry = async () => {
+    if (!undoId) return;
+    try {
+      await undoEntry(undoId);
+      setUndoId(null);
+      reloadCategories();
+      window.dispatchEvent(new CustomEvent("smartspend:refresh"));
+      react("happy", "nod", "Undone. The entry was removed.", "info");
+    } catch (err) {
+      setUndoId(null);
+      react("worried", "nod", "Could not undo that entry.", "error");
+    }
+  };
+
   // ---- lifecycle ----------------------------------------------------------------
   const reloadCategories = useCallback(() => {
     getCategories()
@@ -622,6 +674,18 @@ export function AssistantProvider({ children }) {
     window.addEventListener("smartspend:refresh", onRefresh);
     return () => window.removeEventListener("smartspend:refresh", onRefresh);
   }, [reloadCategories]);
+
+  // Voice navigation: change page without a click when the backend returns {navigate}.
+  useEffect(() => {
+    if (!navigateTo) return;
+    const pageMap = { home: "/", envelopes: "/envelopes", calendar: "/calendar", analysis: "/analysis" };
+    const target = pageMap[navigateTo.page];
+    if (target) {
+      navigate(target);
+      setNotice(`Opened ${navigateTo.page}.`);
+    }
+    setNavigateTo(null);
+  }, [navigateTo, navigate]);
 
   useEffect(() => {
     const line = PAGE_LINES[pageKey];
@@ -742,6 +806,10 @@ export function AssistantProvider({ children }) {
     sessionKey,
     monthContext,
     setMonthContext,
+    navigateTo,
+    undoId,
+    pendingQuestion,
+    undoLastEntry,
   };
 
   return (

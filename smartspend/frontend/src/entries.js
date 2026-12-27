@@ -11,6 +11,7 @@ export const saveEntry = (draft, inputMethod) =>
 export const updateEntry = (id, data) => api(`/transactions/${id}/`, data, "PATCH");
 export const createCategory = (name) => api("/categories/", { name });
 export const removeEntry = (id) => api(`/transactions/${id}/`, null, "DELETE");
+export const undoEntry = (id) => api(`/transactions/${id}/`, null, "DELETE");
 export const getCategories = () => api("/categories/");
 export const updateCategory = (id, data) => api(`/categories/${id}/`, data, "PATCH");
 

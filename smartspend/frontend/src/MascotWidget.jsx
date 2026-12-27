@@ -1,5 +1,5 @@
 import { useState } from "react";
-import MoneyBuddy from "./MoneyBuddy.jsx";
+import Kiko from "./Kiko.jsx";
 import { LANGUAGES, useAssistant } from "./AssistantContext.jsx";
 import { CloseIcon, MicIcon, ReplayIcon, SendIcon, StopIcon } from "./icons.jsx";
 import { money, paymentLabel, prettyDate, todayISO } from "./format.js";
@@ -173,12 +173,27 @@ export default function MascotWidget() {
     discardDraft,
     updateDraft,
     categories,
+    navigateTo,
+    undoId,
+    pendingQuestion,
+    undoLastEntry,
   } = a;
 
   const listening = phase === "listening";
   const thinking = phase === "thinking";
   const celebrating = phase === "celebrating";
   const mood = celebrating ? "celebration" : captionKind === "error" ? "error" : emotion;
+  const kikoMood = {
+    happy: "happy",
+    excited: "happy",
+    celebration: "happy",
+    worried: "worried",
+    sad: "worried",
+    error: "shocked",
+    idle: "idle",
+    think: "think",
+    listen: "listen",
+  }[mood] || "idle";
   const activeGesture = celebrating ? "jump" : listening ? "idle" : gesture;
   const phaseTitle = {
     listening: micPending ? "Asking for mic…" : "Listening",
@@ -212,7 +227,7 @@ export default function MascotWidget() {
           <header className="mp-head">
             <div className="mp-identity">
               <span className="mp-avatar" aria-hidden="true">
-                <MoneyBuddy emotion={mood} gesture="idle" crop />
+                <Kiko emotion={kikoMood} gesture="idle" crop />
               </span>
               <div className="mp-identity-text">
                 <span className="eyebrow">Money Buddy</span>
@@ -260,8 +275,8 @@ export default function MascotWidget() {
                 </div>
               )}
               <div className="mp-character">
-                <MoneyBuddy
-                  emotion={mood}
+                <Kiko
+                  emotion={kikoMood}
                   gesture={activeGesture}
                   talking={speaking}
                   listening={listening}
@@ -390,6 +405,15 @@ export default function MascotWidget() {
                   Discard all
                 </button>
               )}
+              {undoId && (
+                <button
+                  type="button"
+                  className="mp-ctl mp-ctl-quiet"
+                  onClick={undoLastEntry}
+                >
+                  Undo
+                </button>
+              )}
             </div>
             <form className="mp-form" onSubmit={onSubmit}>
               <input
@@ -418,7 +442,7 @@ export default function MascotWidget() {
       >
         <span className="fab-ring" aria-hidden="true" />
         <span className="fab-mascot" aria-hidden="true">
-          <MoneyBuddy emotion={mood} gesture="idle" talking={speaking} listening={recording} mouth={speaking ? mouth : 0} crop />
+          <Kiko emotion={kikoMood} gesture="idle" talking={speaking} listening={recording} mouth={speaking ? mouth : 0} crop />
         </span>
         {recording && (
           <span className="fab-badge is-rec" aria-hidden="true">
