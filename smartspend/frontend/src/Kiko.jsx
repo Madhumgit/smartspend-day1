@@ -19,6 +19,7 @@ export default function Kiko({
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (name) => `${name}-${uid}`;
+  const url = (reference) => `url(#${reference})`;
 
   const mouthPath = mouth === 0
     ? "M84 106q6 4 12 0"                       // closed smile
